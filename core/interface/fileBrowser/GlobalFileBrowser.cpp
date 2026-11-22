@@ -76,6 +76,7 @@ bool isProtectedRootFolder(const char* folderName)
         "Samples",    "SynthSamples", "Synths",    "Patches",   "Projects",
         "Mod",        "Mods",         "Effects",   "Recordings","Export",
         "Workspace",  "Firmware",     "Themes",    "Games",     "System Volume Information",
+        "System",     ".system",
     };
 
     for (const char* protectedName : kProtectedFolders)
