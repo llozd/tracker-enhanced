@@ -83,7 +83,7 @@ Not yet tested on hardware, and CPU limits are still to be measured.
 
 ### 4. New Synth Engines
 On Tracker+ and Mini, alongside the existing engines:
-* PRISM (additive spectral), MONO (an SH-101 style monosynth), GRIT (an MS800 style digital wave module), HARM (K5 style additive synthesis), PHASE (a CZ-style phase distortion synth) and POLY (a Prophet-5 style analog polysynth). See [`docs/synth_engines.md`](docs/synth_engines.md).
+* MONO (an SH-101 style monosynth), GRIT (an MS800 style digital wave module), PHASE (a CZ-style phase distortion synth) and POLY (a Prophet-5 style analog polysynth). See [`docs/synth_engines.md`](docs/synth_engines.md).
 * **Randomise** on every synth engine, including the existing ones: hold Shift on the synth parameter screen, F7 randomises and F8 brings back the previous patch.
 
 See `synth-engines` and `synth-randomise`.

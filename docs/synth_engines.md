@@ -30,39 +30,6 @@ Factory patches (24): Mono Bass, Sub Thump, Pulse Lead, Fat Saw Lead, Reso Zap, 
 
 ---
 
-## PRISM
-
-An additive spectral synth: the spectrum itself is the instrument. Each voice has 24 sine partials whose spacing and loudness come from the controls below, recomputed every few milliseconds, so the sound moves on its own. Up to 4 voices. Partials near the top of the audio band fade out, so nothing aliases, and the level stays the same however many partials sound.
-
-| Section | Parameter | What it does |
-| :--- | :--- | :--- |
-| **Spectrum** | Structure | How the partials are spaced: the middle is harmonic, lower bunches them towards the fundamental, higher spreads them like a bell or a bar |
-| | Tilt | Dark to bright: at 0 the partials fall off fast (nearly a sine), at 100 % all are equally loud (a buzz); a saw at about 67 % |
-| | Warp | Moves the partials to a fixed glassy, gamelan-like set |
-| | Odd / Even | Below 0 thins the odd harmonics (hollow), above 0 the even ones (a reed, a square) |
-| | Shift | Moves every partial by the same amount (up to 2 fundamentals): harmonic becomes an inharmonic ring |
-| | Fold | Folds partials that pass a ceiling back under it: a dense cluster |
-| **Motion** | Comb | A comb that keeps some partials and dips others, sliding slowly along the spectrum |
-| | Sweep | A spotlight on a few partials scanning up and down (a moving formant) |
-| | Smear | Every partial's loudness wanders at its own rate (a choir's shimmer) |
-| | Drift | Every partial's pitch drifts on its own slow random walk (up to about 25 cents) |
-| | Freeze | Holds the spectrum a note started with: at 100 % Comb, Sweep and Smear stop moving it |
-| **Shape** | Scramble | Shuffles which partial gets which loudness |
-| | Gate | Silences partials below a share of the loudest; with motion, partials pop in and out |
-| | Spectral Decay | Above 0 the high partials die first (a pluck); below 0 they arrive last (a bloom) |
-| | Unfold | The partials start close together and fan out to their places, over up to 4 s |
-| | Phase | The partials' starting phases: 0 together (a sharp start), 100 % random (soft) |
-| **Envelope** | Attack, Decay, Sustain, Release | The amplitude envelope |
-| **Voice** | Tune, Fine, Glide Mode, Glide Time, Volume | |
-
-Macros: Tilt, Comb, Sweep, Warp, Smear / Drift and Structure. Velocity controls the volume.
-
-Each voice runs its own slow scans (Comb, Sweep, Smear), so chords move a little more freely than if a part's voices shared them.
-
-Factory patches: 40, from Glass Choir and Alien Bell to Time Stretch and Cluster Pluck.
-
----
-
 ## GRIT
 
 A digital wave module after the Cheetah MS800. There is no filter, as on the original: the sound is a sequence of 8-bit companded single-cycle waves played without interpolation, so it aliases and grits as that ROM did. A tone steps through the waves (each step a wave and a level, held for a time and crossfaded into the next), then ends, loops or turns back. A second tone can be layered, transposed and detuned. Up to 8 voices.
@@ -94,38 +61,6 @@ Factory patches (24): Digi Saw, Grit Bass, Wave Choir, Seq Organ, Chip Arp, Dust
 
 ---
 
-## HARM
-
-Additive synthesis after the Kawai K5 and K5m. Each voice has 32 sine harmonics, shaped in three stages as on the original: the harmonic levels (each harmonic on one of four envelopes), a spectral filter applied by frequency, and a formant EQ. The original sets 63 levels and four six-stage envelopes by hand; here a few controls draw them. Up to 4 voices.
-
-The four harmonic groups are harmonics 1-2, 3-6, 7-14 and 15-32. The harmonic levels and the formant EQ are balanced for loudness; the filter is not, so it takes level away as it closes. Harmonics near the top of the audio band fade out, so nothing aliases.
-
-| Section | Parameter | What it does |
-| :--- | :--- | :--- |
-| **Harmonics** | Angle | The slope of the harmonic levels: +1 is about a saw, higher is darker, below 0 brighter |
-| | Odd / Even | Below 0 thins the odd harmonics, above 0 the even ones (hollow, a clarinet) |
-| | Octave, Fifth | The harmonics an octave apart (2, 4, 8, 16, 32) and a fifth above those (3, 6, 12, 24), ±12 dB |
-| | Bloom | The harmonic groups' attacks: the higher a group, the later it comes in (up to 3 s) |
-| | Harm Decay | The harmonic groups' decays: the higher a group, the faster and further it falls (a pluck, a bell) |
-| **Filter** | Cutoff | About 50 Hz to 12.8 kHz |
-| | Slope | How steeply it falls above the cutoff, 6 to 48 dB an octave |
-| | Flat | The harmonics under the cutoff against the peak at it: 100 % a low-pass, 0 a band-pass |
-| | Env Amount | How far the envelope opens (positive) or closes (negative) the filter |
-| | Vel > Filter | Velocity opens the filter, up to 4 octaves |
-| | Key > Filter | How far the cutoff follows the keyboard |
-| **Formant** | Formant, Formant Freq | A formant peak up to 12 dB over the dip around it, centred 62 Hz to 16 kHz |
-| | Twin | Two sources of 16 harmonics, the second detuned up to 50 cents (0: one source of 32) |
-| | Harm Mod | The two upper groups swell and fade, each at its own rate |
-| | Key > Harm | Above 0 high notes lose their upper harmonics, below 0 low notes do |
-| **Envelope** | Attack, Decay, Sustain, Release | The amplitude envelope, which also drives Env Amount |
-| **Voice** | Tune, Fine, Glide Mode, Glide Time, Volume | |
-
-Macros: Cutoff, Angle, Bloom / Decay, Formant, Odd / Even and Twin / Mod. Velocity controls the volume.
-
-Factory patches (24): Harm Brass, Digi Bell, Glass Pad, Hollow Reed, Vox Formant, Drawbar Organ, Pluck Harp, Band Sweep, Twin Strings, Additive Bass, Shimmer Pad, E Piano, Pipe Organ, Clarinet, Soft Flute, Choir Ah, Choir Ee, Glass Bell, String Swell, Filter Bass, Band Pad, Marimba, Bright Lead, Hollow Square.
-
----
-
 ## PHASE
 
 A phase distortion synth in the manner of Casio's CZ series. Each oscillator reads a cosine through a bent phase: **DCW** sets how far it bends, from a pure sine at 0 to the full wave shape at 100 %. Two lines, each with two waves that alternate cycle by cycle, their own DCW envelope and a level; the second line can be detuned, mixed or ring modulated. Up to 8 voices.
@@ -153,7 +88,7 @@ Factory patches (24): Phase Brass, Phase Bass, Reso Sweep, Glass Piano, Square O
 
 ## POLY
 
-An analog polysynth voice in the manner of the Sequential Prophet-5. Two oscillators with sync, a mixer with noise, Poly-Mod, a four-pole low-pass with its own envelope, and an LFO. Each voice has its own small tuning error (Drift), like a real voice card. Up to 8 voices.
+An analog polysynth voice in the manner of the Sequential Prophet-5. Two oscillators with sync, a mixer with noise, Poly-Mod, a four-pole low-pass with its own envelope, and an LFO. Each voice has its own small tuning error (Drift), like a real voice card. Up to 6 voices.
 
 | Section | Parameter | What it does |
 | :--- | :--- | :--- |

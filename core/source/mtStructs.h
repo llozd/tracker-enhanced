@@ -47,7 +47,7 @@ const char firmwareVersionLabelFormatBeta[] = "%d.%d.%d " FW_EDITION_NAME " rc %
 const char firmwareVersionLabelFormatBeta[] = "%d.%d.%d " FW_EDITION_NAME " beta %d";
 #endif
 
-const uint8_t PROJECT_FILE_VERSION = 20;   // wersja struktury pliku projektu
+const uint8_t PROJECT_FILE_VERSION = 21;   // wersja struktury pliku projektu
 const uint8_t INSTRUMENT_FILE_VERSION = 9; // wersja struktury pliku instrumentu
 const uint8_t PATTERN_FILE_VERSION = 8;
 

@@ -13,7 +13,7 @@ Each engine carries its own envelopes, LFO and glide (`core/synth/engines/Engine
 - A glide parameter. `CustomSynthVoice` already handles the held-note stack and legato.
 - Named `Patch::Metadata::Param`s with real ranges and formatters.
 - `float` output at about -6 dBFS a voice, with the engine's own soft clip.
-- Per-part block work (PRISM's spectrum, K5's harmonic envelopes): `renderPostProcessAudio` cannot do this, because it runs after the voices. Compute it in the first rendered voice of a block, or per voice if the cost is fine.
+- Per-part block work: `renderPostProcessAudio` cannot do this, because it runs after the voices. Compute it in the first rendered voice of a block, or per voice if the cost is fine.
 - Maths: `sdk::fastSine`, `sdk::fastPow2`, `sdk::noteToFreq`.
 
 - Rate-dependent constants (filter coefficients, LFO and drift rates, envelope times) are set for the Tracker's rate (128-sample blocks, about 44.1 kHz).
@@ -21,7 +21,7 @@ Each engine carries its own envelopes, LFO and glide (`core/synth/engines/Engine
 - The per-voice state stays in the voice object (heap). No new `.bss` beyond the SDK's parameter handler table, because `SRAM_DTC` has about 17 KB free.
 
 ## Voices
-- The Tracker has 8 voices shared by 3 synth parts. `metadata.maxVoices`: SH-101 1 (mono), PRISM and K5 4, MS800, PHASE and PROPHET up to 8 if the CPU allows.
+- The Tracker has 8 voices shared by 3 synth parts. `metadata.maxVoices`: SH-101 up to 4, MS800 and PHASE 8, PROPHET 6.
 
 ## New engines (PHASE, PROPHET)
 - PHASE: two lines of phase-distortion oscillators (the CZ wave set, including resonance waves), DCW and DCA envelopes per line, ring mod and detune between the lines. Written from the Casio CZ manuals and published descriptions.
@@ -29,4 +29,4 @@ Each engine carries its own envelopes, LFO and glide (`core/synth/engines/Engine
 - Original patches only. No Sequential factory programs.
 
 ## CPU
-- K5 (32 sines a voice) and PRISM (24 partials a voice) are the heaviest. Measure each engine at its maximum voices with the Profiler (the CPU line in the title bar). Lower `maxVoices` or the partial count if a full part plus sample tracks drops audio.
+- PROPHET is the heaviest (per-sample cutoff and saturation), so it is capped at 6 voices. Measure each engine at its maximum voices with the Profiler (the CPU line in the title bar). Lower `maxVoices` if a full part plus sample tracks drops audio.

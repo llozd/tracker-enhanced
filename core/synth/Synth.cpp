@@ -154,7 +154,8 @@ bool Synth::loadPatch(int part, const char* name)
 {
     assert(part < kSynthParts);
 
-    if (patchStore->loadPatch(name, *parts[part].patch, true))
+    if (isPatchForPart(*patchStore, name, part) &&
+        patchStore->loadPatch(name, *parts[part].patch, true))
     {
         setPatch(part, std::move(parts[part].patch), name);
         return true;
@@ -213,7 +214,9 @@ bool Synth::loadPatchFromWorkspace(int part, std::optional<std::string> override
         parts[part].patchName = std::move(*overrideName);
     }
 
-    if (!patchStoreWorkspace->loadPatch(fmt::format("{}", part), *parts[part].patch, true))
+    const std::string workspaceName = fmt::format("{}", part);
+    if (!isPatchForPart(*patchStoreWorkspace, workspaceName, part) ||
+        !patchStoreWorkspace->loadPatch(workspaceName, *parts[part].patch, true))
     {
         if (!loadPatch(part, parts[part].patchName.c_str()))
         {
@@ -224,6 +227,11 @@ bool Synth::loadPatchFromWorkspace(int part, std::optional<std::string> override
 
     parts[part].patchDirty = false;
     return fileLoaded;
+}
+
+bool Synth::isPatchForPart(polysynth::PatchStore& store, const std::string& name, int part)
+{
+    return store.loadPatchInstrumentType(name) == parts[part].instrumentTypeId;
 }
 
 void Synth::saveDirtyWorkspacePatches()
