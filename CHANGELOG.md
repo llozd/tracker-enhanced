@@ -4,6 +4,13 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 
 ---
 
+## [Unreleased]
+
+### Changed
+* **Lower output latency (all devices)**: audio leaves the line and USB outputs about 2.9 ms sooner, from Polyend Tracker CE 1.1.0.
+
+---
+
 ## [ENH 0.1.0 rc 2] - Second Tracker Enhanced Release Candidate
 
 > **Release candidate.** Back up your microSD card before flashing. Projects saved with rc 2 will not open on rc 1, or on stock or Community Edition firmware.
