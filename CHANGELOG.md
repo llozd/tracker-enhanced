@@ -7,6 +7,7 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 ## [Unreleased]
 
 ### Changed
+* **Lower output latency (all devices)**: audio leaves the line and USB outputs about 2.9 ms sooner, from Polyend Tracker CE 1.1.0.
 * **Faster screen drawing (all devices)**: the UI draws about 3 to 4 times faster and the display takes much less CPU, from Polyend Tracker CE 1.1.0.
 
 ---
