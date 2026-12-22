@@ -8,11 +8,15 @@ Every synth engine, stock and Tracker Enhanced, SHALL load as a `.psyn` plugin f
 - **THEN** it loads from `/System/Synths/` and plays its init patch
 
 ### Requirement: Existing work carries over
-Projects and `.patch` files saved with rc 2 SHALL open with the same engines and parameters, except on an engine that was removed.
+Projects and `.patch` files saved with rc 2 SHALL open with the same engines and parameters, except on PHASE, which was removed.
 
 #### Scenario: rc 2 project
 - **WHEN** a project with parts on MONO, GRIT and POLY saved with rc 2 is opened
 - **THEN** each part has the same engine and parameters as before
+
+#### Scenario: rc 2 project using PHASE
+- **WHEN** a project with a part on PHASE saved with rc 2 is opened
+- **THEN** that part starts from its defaults, and the other parts are unchanged
 
 #### Scenario: User patch with an old ID
 - **WHEN** a user patch saved on MONO with rc 2 is loaded
