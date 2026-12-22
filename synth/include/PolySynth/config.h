@@ -41,11 +41,12 @@ enum class InstrumentTypeId
     kShapingSynth,
     kChiptuneSynth,
     // Tracker Enhanced engines (openspec synth-engines). Stored in projects and patches:
-    // all six are reserved here so their numbers do not depend on the order they are added in.
-    kPrismSynth,
+    // reserved here so their numbers do not depend on the order they are added in. Unused
+    // values are never reused.
+    kUnused9,
     kMonoSynth,
     kGritSynth,
-    kHarmSynth,
+    kUnused12,
     kPhaseSynth,
     kPolyAnalogSynth,
     kLastSynth = kPolyAnalogSynth,

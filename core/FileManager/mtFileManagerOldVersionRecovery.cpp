@@ -29,6 +29,7 @@ static void recoveryProjectVersion16();
 static void recoveryProjectVersion17();
 static void recoveryProjectVersion18();
 static void recoveryProjectVersion19();
+static void recoveryProjectVersion20();
 static void recoveryInstrumentVersion1();
 static void recoveryInstrumentVersion2();
 static void recoveryInstrumentVersion3();
@@ -64,6 +65,7 @@ mtVersionRecovery::mtVersionRecovery()
     recoveryProjectFunction[16] = recoveryProjectVersion17;
     recoveryProjectFunction[17] = recoveryProjectVersion18;
     recoveryProjectFunction[18] = recoveryProjectVersion19;
+    recoveryProjectFunction[19] = recoveryProjectVersion20;
 
     // INSTRUMENT
     recoveryInstrumentFunction[0] = recoveryInstrumentVersion1;
@@ -401,6 +403,29 @@ void recoveryProjectVersion18()
 void recoveryProjectVersion19()
 {
     versionRecovery.getReadedProject()->values.setDefaultBuses();
+}
+
+// synthType is an index into Synth::kSynthTypes, which lost two models: the ones after them move
+// down, and a part that used one starts again from the part's defaults.
+void recoveryProjectVersion20()
+{
+#if FILEMANAGER_HANDLE_SYNTH == 1
+    constexpr int32_t kDropped[] = { 8, 10 }; // indices in version 20
+    strMtProjectRemote* project = versionRecovery.getReadedProject();
+    for (int part = 0; part < kSynthInstrumentsCount; part++)
+    {
+        SynthPartSettings& settings = project->values.synthPart[part];
+        if (settings.synthType == kDropped[0] || settings.synthType == kDropped[1])
+        {
+            TrackerImpl::getInstance()->getSynth().initSynthPartSettings(part, settings);
+        }
+        else
+        {
+            settings.synthType -=
+              (settings.synthType > kDropped[0]) + (settings.synthType > kDropped[1]);
+        }
+    }
+#endif
 }
 
 //*************************************************************************INSTRUMENT

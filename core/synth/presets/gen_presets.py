@@ -151,99 +151,6 @@ def mono_presets():
         yield name, MONO_ID, v, mono_macros()
 
 
-# --- PRISM (PrismSynthVoice.cpp, InstrumentTypeId::kPrismSynth) ----------------------------
-
-PRISM_ID = 9
-PRISM_PARAMS = [  # (name, default), in PrismParamId order
-    ("structure", 0.5039), ("tilt", 0.551), ("comb", 0.0), ("sweep", 0.0), ("smear", 0.0), ("drift", 0.0),
-    ("warp", 0.0), ("freeze", 0.0), ("odd_even", 0.0), ("shift", 0.0), ("scramble", 0.0), ("gate", 0.0),
-    ("spectral_decay", 0.0), ("unfold", 0.0), ("phase", 0.0), ("fold", 0.0),
-    ("attack", 0.003), ("decay", 0.4), ("sustain", 0.8), ("release", 0.4),
-    ("tune", 0.0), ("fine", 0.0), ("play_mode", 0), ("glide_time", 0.0), ("volume", 1.0),
-]
-PRISM_INDEX = {name: i for i, (name, _) in enumerate(PRISM_PARAMS)}
-
-
-def prism_macros():
-    i = PRISM_INDEX
-    return [
-        {"name": "Tilt", "bipolar": True, "targets": [(i["tilt"], 1.0)]},
-        {"name": "Comb", "bipolar": True, "targets": [(i["comb"], 1.0)]},
-        {"name": "Sweep", "bipolar": True, "targets": [(i["sweep"], 1.0)]},
-        {"name": "Warp", "bipolar": True, "targets": [(i["warp"], 1.0)]},
-        {"name": "Smear / Drift", "bipolar": True, "targets": [(i["smear"], 0.8), (i["drift"], 0.6)]},
-        {"name": "Structure", "bipolar": True, "targets": [(i["structure"], 1.0)]},
-        {"name": "", "targets": [(i["volume"], 1.0)]},
-        {"name": ""},
-    ]
-
-
-# PRISM presets: (name, (STRC, TILT, COMB, SWEP, SMER, DRFT, WARP, FRZ), (A, D, S, R),
-# (ODD, SHFT, SCRM, GATE, DCAY, UNFD, PHSE, FOLD))
-PRISM_PRESETS = [
-    ("GLASS CHOIR", (90, 70, 0, 40, 70, 50, 20, 0), (70, 60, 120, 90), None),
-    ("ALIEN BELL", (64, 80, 0, 0, 20, 10, 127, 0), (0, 90, 20, 70), None),
-    ("BREATH COMB", (64, 60, 70, 0, 90, 30, 0, 0), (60, 40, 110, 80), None),
-    ("GHOST PAD", (70, 40, 20, 70, 100, 90, 45, 0), (90, 60, 127, 100), None),
-    ("FROZEN HARP", (64, 90, 0, 90, 0, 0, 10, 127), (0, 100, 10, 70), None),
-    ("METAL SWEEP", (110, 100, 30, 127, 0, 0, 80, 0), (10, 70, 90, 60), None),
-    ("PRISM SAW", (64, 85, 0, 0, 0, 0, 0, 0), (5, 60, 110, 50), None),
-    ("LOW DRONE", (40, 60, 50, 20, 80, 70, 0, 0), (80, 60, 127, 100), None),
-    ("CRYSTAL KEYS", (64, 78, 0, 0, 25, 8, 0, 0), (0, 70, 20, 60), None),
-    ("FORMANT CHOIR", (70, 55, 0, 100, 60, 40, 0, 0), (60, 50, 115, 90), None),
-    ("GLASS HARMONICA", (95, 85, 0, 0, 10, 5, 30, 0), (2, 95, 30, 95), None),
-    ("GAMELAN", (80, 90, 0, 0, 0, 0, 100, 0), (0, 85, 10, 65), None),
-    ("SLOW BLOOM", (64, 35, 25, 30, 100, 40, 0, 0), (110, 70, 127, 110), None),
-    ("SPECTRAL LEAD", (64, 90, 0, 60, 0, 5, 0, 0), (3, 70, 100, 40), None),
-    ("DEEP BREATH", (50, 45, 90, 0, 70, 20, 0, 0), (50, 50, 100, 70), None),
-    ("BELL TOWER", (105, 95, 0, 0, 0, 0, 60, 0), (0, 110, 0, 100), None),
-    ("SHIMMER STRINGS", (64, 60, 0, 20, 127, 60, 0, 0), (80, 60, 120, 90), None),
-    ("WARP BASS", (58, 55, 0, 0, 0, 0, 25, 0), (0, 60, 100, 30), None),
-    ("CHOPPED COMB", (64, 95, 127, 0, 0, 0, 0, 0), (0, 60, 100, 50), None),
-    ("FROZEN CHOIR", (75, 60, 0, 30, 60, 30, 15, 127), (70, 60, 127, 110), None),
-    ("SCAN ORGAN", (64, 100, 0, 127, 20, 0, 0, 0), (2, 50, 127, 30), None),
-    ("DUST PLUCK", (70, 85, 0, 0, 0, 25, 10, 127), (0, 105, 10, 60), None),
-    ("ALIEN CHOIR", (90, 60, 0, 50, 80, 70, 90, 0), (90, 60, 120, 100), None),
-    ("SPACE WIND", (45, 30, 60, 100, 127, 100, 35, 0), (110, 80, 127, 127), None),
-    ("HOLLOW REED", (64, 78, 0, 0, 0, 12, 0, 0), (12, 70, 110, 60), (56, 0, 0, 0, 0, 0, 0, 0)),
-    ("RING SHIFT", (64, 72, 0, 0, 8, 6, 0, 0), (0, 95, 25, 75), (0, 13, 0, 0, 0, 0, 0, 0)),
-    ("SCRAMBLED PAD", (64, 45, 0, 25, 60, 25, 0, 0), (85, 60, 127, 100), (0, 0, 80, 0, 0, 0, 0, 0)),
-    ("SPARSE STARS", (64, 92, 0, 0, 95, 35, 0, 0), (45, 50, 115, 100), (0, 0, 0, 72, 0, 0, 0, 0)),
-    ("PLUCKED GLASS", (95, 92, 0, 0, 0, 0, 25, 0), (0, 105, 0, 70), (0, 0, 0, 0, 42, 0, 0, 0)),
-    ("BLOOM PAD", (64, 68, 0, 30, 35, 40, 0, 0), (70, 70, 127, 115), (0, 0, 0, 0, -42, 0, 0, 0)),
-    ("UNFOLDING", (64, 85, 0, 0, 0, 10, 0, 0), (35, 60, 120, 85), (0, 0, 0, 0, 0, 72, 0, 0)),
-    ("BLUR KEYS", (64, 72, 0, 0, 20, 10, 0, 0), (0, 70, 60, 65), (0, 0, 0, 0, 0, 0, 127, 0)),
-    ("FOLDED METAL", (80, 96, 0, 0, 0, 0, 55, 0), (0, 90, 40, 70), (0, 0, 0, 0, 0, 0, 0, 85)),
-    ("MIRROR BELL", (105, 96, 0, 0, 0, 0, 70, 0), (0, 115, 0, 100), (0, -18, 0, 0, 28, 0, 0, 45)),
-    ("SHIFT CHOIR", (90, 60, 0, 50, 70, 60, 20, 0), (80, 60, 120, 100), (22, -6, 0, 0, 0, 0, 50, 0)),
-    ("SPECTRAL RAIN", (64, 92, 55, 0, 100, 40, 0, 0), (30, 70, 100, 100), (0, 0, 0, 58, 22, 0, 0, 0)),
-    ("SIREN WARP", (110, 82, 0, 100, 0, 5, 60, 0), (4, 70, 100, 50), (0, 22, 0, 0, 0, 45, 0, 0)),
-    ("DIGITAL FOG", (70, 45, 0, 40, 100, 70, 30, 0), (90, 60, 127, 110), (-30, 0, 45, 34, 0, 0, 60, 0)),
-    ("TIME STRETCH", (64, 58, 0, 0, 75, 12, 0, 0), (110, 70, 127, 120), (0, 0, 0, 0, -58, 85, 0, 0)),
-    ("CLUSTER PLUCK", (70, 88, 0, 0, 0, 15, 35, 0), (0, 100, 10, 60), (0, 0, 0, 0, 36, 60, 0, 18)),
-]
-
-
-def prism_presets():
-    names = ["structure", "tilt", "comb", "sweep", "smear", "drift", "warp", "freeze"]
-    for name, e, env, x in PRISM_PRESETS:
-        v = [d for _, d in PRISM_PARAMS]
-        i = PRISM_INDEX
-        for key, raw in zip(names, e):
-            v[i[key]] = raw / 127
-        x = x or (0,) * 8
-        v[i["odd_even"]] = x[0] / 64
-        v[i["shift"]] = x[1] / 32
-        v[i["scramble"]], v[i["gate"]] = x[2] / 127, x[3] / 127
-        v[i["spectral_decay"]] = x[4] / 64
-        v[i["unfold"]], v[i["phase"]], v[i["fold"]] = x[5] / 127, x[6] / 127, x[7] / 127
-        v[i["attack"]], v[i["decay"]] = env_attack(env[0]), env_decay(env[1])
-        v[i["sustain"]], v[i["release"]] = env[2] / 127, env_decay(env[3])
-        v[i["attack"]] = min(v[i["attack"]], 10.0)
-        v[i["decay"]], v[i["release"]] = min(v[i["decay"]], 10.0), min(v[i["release"]], 10.0)
-        yield name, PRISM_ID, v, prism_macros()
-
-
 # --- GRIT (GritSynthVoice.cpp, InstrumentTypeId::kGritSynth) ------------------------------
 
 GRIT_ID = 11
@@ -305,69 +212,6 @@ def grit_presets():
         v[i["attack"]], v[i["decay"]] = env_attack(env[0]), min(env_decay(env[1]), 10.0)
         v[i["sustain"]], v[i["release"]] = env[2] / 127, min(env_decay(env[3]), 10.0)
         yield name, GRIT_ID, v, grit_macros()
-
-
-# --- HARM (HarmSynthVoice.cpp, InstrumentTypeId::kHarmSynth) ------------------------------
-
-HARM_ID = 12
-HARM_PARAMS = [  # (name, default), in HarmParamId order
-    ("angle", 1.0), ("odd_even", 0.0), ("bloom", 0.0), ("harmonic_decay", 0.0), ("cutoff", 1.0),
-    ("slope", 0.504), ("flat", 1.0), ("velocity_filter", 0.0), ("formant_depth", 0.0), ("formant_freq", 0.0),
-    ("octave", 0.0), ("fifth", 0.0), ("twin", 0.0), ("harmonic_mod", 0.0), ("key_harmonics", 0.0),
-    ("key_scale", 0.0), ("env_amount", 0.0), ("attack", 0.003), ("decay", 0.4), ("sustain", 0.85),
-    ("release", 0.3), ("tune", 0.0), ("fine", 0.0), ("play_mode", 0), ("glide_time", 0.0), ("volume", 1.0),
-]
-HARM_INDEX = {name: i for i, (name, _) in enumerate(HARM_PARAMS)}
-
-
-def harm_macros():
-    i = HARM_INDEX
-    return [
-        {"name": "Cutoff", "bipolar": True, "targets": [(i["cutoff"], 1.0)]},
-        {"name": "Angle", "bipolar": True, "targets": [(i["angle"], 1.0)]},
-        {"name": "Bloom / Decay", "bipolar": True, "targets": [(i["bloom"], 0.8), (i["harmonic_decay"], 0.8)]},
-        {"name": "Formant", "bipolar": True, "targets": [(i["formant_depth"], 1.0), (i["formant_freq"], 0.5)]},
-        {"name": "Odd / Even", "bipolar": True, "targets": [(i["odd_even"], 1.0)]},
-        {"name": "Twin / Mod", "bipolar": True, "targets": [(i["twin"], 0.8), (i["harmonic_mod"], 0.6)]},
-        {"name": "", "targets": [(i["volume"], 1.0)]},
-        {"name": ""},
-    ]
-
-
-# HARM presets: (name, (ANGL, ODEV, BLOM, DCAY, CUT, SLOP, FLAT, VELF), (A, D, S, R), fenv,
-# (FDEP, FFRQ, OCTV, FIFT, TWIN, HMOD, KEYH, KSCL))
-HARM_PRESETS = [
-    ("HARM BRASS", (30, 0, 25, 10, 55, 60, 127, 50), (12, 70, 110, 50), 35, (0, 0, 0, 0, 0, 0, 0, 40)),
-    ("DIGI BELL", (14, 0, 0, 95, 120, 40, 127, 30), (0, 110, 0, 100), 0, (0, 0, 0, 40, 0, 0, 20, 0)),
-    ("GLASS PAD", (18, 0, 90, 0, 100, 50, 90, 0), (80, 60, 127, 100), 0, (60, 20, 0, 0, 20, 40, 0, 32)),
-    ("HOLLOW REED", (24, 56, 10, 0, 80, 70, 127, 30), (10, 60, 115, 45), 10, (30, 4, 0, 0, 0, 0, 0, 48)),
-    ("VOX FORMANT", (20, 0, 30, 0, 110, 50, 127, 0), (40, 60, 120, 70), 0, (110, -10, 0, 0, 30, 20, 0, 32)),
-    ("DRAWBAR ORGAN", (48, 0, 0, 0, 127, 40, 127, 0), (1, 50, 127, 25), 0, (0, 0, 50, 30, 0, 0, 0, 0)),
-    ("PLUCK HARP", (28, 0, 0, 100, 105, 50, 127, 40), (0, 95, 0, 70), 0, (0, 0, 0, 0, 0, 0, 16, 40)),
-    ("BAND SWEEP", (10, 0, 40, 0, 40, 80, 0, 0), (60, 90, 100, 90), 50, (0, 0, 0, 0, 30, 30, 0, 32)),
-    ("TWIN STRINGS", (32, 0, 40, 0, 90, 45, 127, 20), (60, 60, 120, 85), 10, (20, 8, 0, 0, 45, 0, 0, 32)),
-    ("ADDITIVE BASS", (30, 0, 0, 30, 45, 70, 127, 45), (0, 60, 100, 25), 40, (0, 0, 20, 0, 0, 0, 0, 32)),
-    ("SHIMMER PAD", (10, 0, 60, 0, 110, 45, 110, 0), (90, 60, 127, 110), 0, (50, 30, 0, 0, 15, 90, 0, 32)),
-    ("E PIANO", (40, 20, 0, 70, 95, 55, 127, 60), (0, 90, 30, 60), 0, (0, 0, 0, 30, 10, 0, 24, 48)),
-]
-
-
-def harm_presets():
-    for name, e, env, fenv, x in HARM_PRESETS:
-        v = [d for _, d in HARM_PARAMS]
-        i = HARM_INDEX
-        v[i["angle"]], v[i["odd_even"]] = e[0] / 32, e[1] / 64
-        v[i["bloom"]], v[i["harmonic_decay"]] = e[2] / 127, e[3] / 127
-        v[i["cutoff"]], v[i["slope"]], v[i["flat"]], v[i["velocity_filter"]] = (y / 127 for y in e[4:8])
-        v[i["formant_depth"]], v[i["formant_freq"]] = x[0] / 127, x[1] / 16
-        # OCTV / FIFT: log2 gain x / 32, in dB
-        v[i["octave"]], v[i["fifth"]] = x[2] / 32 * 6.0206, x[3] / 32 * 6.0206
-        v[i["twin"]], v[i["harmonic_mod"]] = x[4] / 127, x[5] / 127
-        v[i["key_harmonics"]], v[i["key_scale"]] = x[6] / 64, x[7] / 64
-        v[i["env_amount"]] = max(-1.0, min(1.0, fenv * 0.0709 / 8))
-        v[i["attack"]], v[i["decay"]] = env_attack(env[0]), min(env_decay(env[1]), 10.0)
-        v[i["sustain"]], v[i["release"]] = env[2] / 127, min(env_decay(env[3]), 10.0)
-        yield name, HARM_ID, v, harm_macros()
 
 
 # --- PHASE (PhaseSynthVoice.cpp, InstrumentTypeId::kPhaseSynth) ----------------------------
@@ -569,26 +413,6 @@ GRIT_EXTRA = [
                         release=0.1)),
 ]
 
-HARM_EXTRA = [
-    ("PIPE ORGAN", dict(angle=1.4, octave=6.0, fifth=3.0, cutoff=1.0, attack=0.05, sustain=1.0, release=0.3)),
-    ("CLARINET", dict(angle=1.2, odd_even=0.8, cutoff=0.8, attack=0.06, sustain=1.0, release=0.2)),
-    ("SOFT FLUTE", dict(angle=2.0, cutoff=0.7, harmonic_mod=0.2, attack=0.1, sustain=1.0, release=0.3)),
-    ("CHOIR AH", dict(angle=0.8, formant_depth=0.9, formant_freq=-0.3, twin=0.4, harmonic_mod=0.3, attack=0.4,
-                      sustain=1.0, release=0.8)),
-    ("CHOIR EE", dict(angle=0.8, formant_depth=0.9, formant_freq=1.2, twin=0.4, attack=0.4, sustain=1.0,
-                      release=0.8)),
-    ("GLASS BELL", dict(angle=0.6, harmonic_decay=1.0, key_harmonics=0.3, decay=3.0, sustain=0.0, release=2.0)),
-    ("STRING SWELL", dict(angle=1.0, bloom=0.8, twin=0.5, cutoff=0.75, attack=0.6, sustain=1.0, release=1.2)),
-    ("FILTER BASS", dict(angle=0.9, cutoff=0.35, slope=0.8, env_amount=0.4, key_scale=0.5, decay=0.4, sustain=0.6,
-                         release=0.1)),
-    ("BAND PAD", dict(angle=0.4, cutoff=0.55, flat=0.0, slope=0.6, harmonic_mod=0.6, twin=0.3, attack=1.0,
-                      sustain=1.0, release=1.5)),
-    ("MARIMBA", dict(angle=1.4, odd_even=0.5, harmonic_decay=0.9, decay=0.6, sustain=0.0, release=0.4)),
-    ("BRIGHT LEAD", dict(angle=0.9, twin=0.25, cutoff=0.85, velocity_filter=0.5, sustain=0.9, release=0.2,
-                         play_mode=2, glide_time=0.05)),
-    ("HOLLOW SQUARE", dict(angle=1.0, odd_even=1.0, cutoff=0.8, sustain=0.9, release=0.2)),
-]
-
 PHASE_EXTRA = [
     ("SQUARE BASS", dict(wave_a1=SQUARE, dcw1=0.1, dcw_env1=0.7, dcw_decay1=0.2, dcw_sustain1=0.1, decay=0.4,
                          sustain=0.6, release=0.08)),
@@ -672,9 +496,7 @@ def extra_presets(engine_id, params, index, extras, macros):
 
 ENGINES = {
     "MONO": lambda: (*mono_presets(), *extra_presets(MONO_ID, MONO_PARAMS, MONO_INDEX, MONO_EXTRA, mono_macros)),
-    "PRISM": prism_presets,
     "GRIT": lambda: (*grit_presets(), *extra_presets(GRIT_ID, GRIT_PARAMS, GRIT_INDEX, GRIT_EXTRA, grit_macros)),
-    "HARM": lambda: (*harm_presets(), *extra_presets(HARM_ID, HARM_PARAMS, HARM_INDEX, HARM_EXTRA, harm_macros)),
     "PHASE": lambda: (*phase_presets(), *extra_presets(PHASE_ID, PHASE_PARAMS, PHASE_INDEX, PHASE_EXTRA, phase_macros)),
     "POLY": lambda: (*poly_presets(), *extra_presets(POLY_ID, POLY_PARAMS, POLY_INDEX, POLY_EXTRA, poly_macros)),
 }
