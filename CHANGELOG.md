@@ -4,7 +4,9 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 
 ---
 
-## [Unreleased]
+## [ENH 0.1.0 rc 2] - Second Tracker Enhanced Release Candidate
+
+> **Release candidate.** Back up your microSD card before flashing. Projects saved with rc 2 will not open on rc 1, or on stock or Community Edition firmware.
 
 ### Added
 * **Buses (Tracker+ and Mini)**: 4 buses, each with 3 insert slots and a volume. Send any sample track or synth part to a bus from its **Out** slot on the Inserts page, to share effects such as an EQ and a compressor across channels. See [`docs/realtime_effects.md`](docs/realtime_effects.md#buses).
