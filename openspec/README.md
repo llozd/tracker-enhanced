@@ -6,6 +6,7 @@ Change records for Tracker Enhanced, in [OpenSpec](https://github.com/Fission-AI
 | :--- | :--- |
 | [lines-per-beat](changes/lines-per-beat/proposal.md) | Complete (PRs #3 to #7), tested on Tracker+ |
 | [extended-midi-cc](changes/extended-midi-cc/proposal.md) | Planned |
+| [upstream-synth-audio-cpu](changes/upstream-synth-audio-cpu/proposal.md) | Planned |
 | [realtime-effects](changes/realtime-effects/proposal.md) | Implemented, untested on hardware |
 | [bus-channels](changes/bus-channels/proposal.md) | Implemented, untested on hardware |
 | [legato-rolls](changes/legato-rolls/proposal.md) | Implemented, untested on hardware |
