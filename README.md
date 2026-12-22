@@ -95,6 +95,7 @@ See `synth-engines` and `synth-randomise`.
 * **Jump between track halves**: hold Pattern and Shift, then Left/Right moves the cursor between tracks 1 to 8 and 9 to 16, on the same row and column. See `track-half-jump`.
 * **All tracks view**: hold Pattern and tap Shift to see all 16 tracks on one screen, with dots for notes and effects; tap Pattern to go back. See `all-tracks-view`.
 * **Lower output latency**: audio reaches the outputs one block (about 2.9 ms) sooner, from Polyend Tracker CE 1.1.0. See `tighter-output`.
+* **Faster screen drawing**: the UI draws about 3 to 4 times faster and the display takes much less CPU, from Polyend Tracker CE 1.1.0. See `display-lists`.
 * **Held button release** (investigating): a held button (such as FX1) sometimes acts as released while turning the knob. A suspected cause is the key driver clearing buttons after an I2C error. See `button-hold-release`.
 
 ### 6. Original Tracker Support (in progress)
