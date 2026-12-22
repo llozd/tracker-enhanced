@@ -43,14 +43,18 @@ class AudioOutput
     AudioMux limiterSidechainMux;
 #else
     AudioMux limiterSidechainMux[OutputChannels::kChannelsCount];
-    UsbOutputStream usbOutput;
 #endif
 #if FEATURE_REALTIME_FX
     AudioEffectInsert masterInsert; // declared before the limiters so it updates first
 #endif
+    // Objects update in the order they are declared: the outputs come after the final mixers, so
+    // they send this block's mix and not the one before it (about 2.9 ms less latency).
     AudioEffectLimiter limiter[OutputChannels::kChannelsCount];
-    AudioOutputStream outputStream;
     AudioMixer<FinalMixInputs::kFinalMixerSize> finalMixer[OutputChannels::kChannelsCount];
+    AudioOutputStream outputStream;
+#ifdef PLATFORM_IMX
+    UsbOutputStream usbOutput;
+#endif
     std::vector<AudioConnection*> connections;
 };
 
