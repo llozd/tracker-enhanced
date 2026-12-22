@@ -94,6 +94,7 @@ See `synth-engines` and `synth-randomise`.
 * **Effects on rows without a note**: Microtune and synth effects on an empty row use the track's last played instrument on MIDI and synth tracks, so a note can be bent later, including on its release. See `fx-only-row-instrument`.
 * **Jump between track halves**: hold Pattern and Shift, then Left/Right moves the cursor between tracks 1 to 8 and 9 to 16, on the same row and column. See `track-half-jump`.
 * **All tracks view**: hold Pattern and tap Shift to see all 16 tracks on one screen, with dots for notes and effects; tap Pattern to go back. See `all-tracks-view`.
+* **Faster screen drawing**: the UI draws about 3 to 4 times faster and the display takes much less CPU, from Polyend Tracker CE 1.1.0. See `display-lists`.
 * **Held button release** (investigating): a held button (such as FX1) sometimes acts as released while turning the knob. A suspected cause is the key driver clearing buttons after an I2C error. See `button-hold-release`.
 
 ### 6. Original Tracker Support (in progress)

@@ -9,6 +9,7 @@ Change records for Tracker Enhanced, in [OpenSpec](https://github.com/Fission-AI
 | [realtime-effects](changes/realtime-effects/proposal.md) | Implemented, untested on hardware |
 | [bus-channels](changes/bus-channels/proposal.md) | Implemented, untested on hardware |
 | [legato-rolls](changes/legato-rolls/proposal.md) | Implemented, untested on hardware |
+| [display-lists](changes/display-lists/proposal.md) | Implemented, untested on hardware |
 | [button-hold-release](changes/button-hold-release/proposal.md) | Investigating |
 | [position-fx-slices](changes/position-fx-slices/proposal.md) | Implemented, untested on hardware |
 | [fx-only-row-instrument](changes/fx-only-row-instrument/proposal.md) | Implemented, untested on hardware |
