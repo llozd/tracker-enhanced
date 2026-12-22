@@ -14,7 +14,11 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 * **New projects (Tracker+ and Mini)**: a new project starts with every insert slot empty, instead of keeping the effects of the project open before it.
 
 ### Changed
-* Project files are version 20. Older projects open with every channel sent to the master.
+* Project files are version 21. Older projects open with every channel sent to the master, and a synth part that used PRISM or HARM opens with its defaults (parts on other engines are unchanged).
+* **POLY** plays up to 6 voices (was 8), to leave CPU for the rest of the project.
+
+### Removed
+* **PRISM and HARM synth engines**: both additive engines used far more CPU than the others. Their factory patches are no longer in `Patches/`.
 
 ---
 
