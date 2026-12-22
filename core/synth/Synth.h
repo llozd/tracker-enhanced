@@ -114,6 +114,8 @@ class Synth
     FileSystem* filesystem;
 
     void setPatch(int part, std::shared_ptr<polysynth::Patch> patch, std::string name);
+    // Whether the patch is for the part's engine: one for another engine is never loaded into it.
+    bool isPatchForPart(polysynth::PatchStore& store, const std::string& name, int part);
 
     friend class PolySynth;
 };
