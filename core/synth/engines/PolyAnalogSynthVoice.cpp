@@ -507,7 +507,7 @@ void PolyAnalogSynthVoice::createMetadata(const Patch& /*patch*/, Patch::Metadat
 
     metadata.instrumentTypeId = static_cast<int>(InstrumentTypeId::kPolyAnalogSynth);
     metadata.outputChannels = Patch::Metadata::OutputChannels::kMono;
-    metadata.maxVoices = 8;
+    metadata.maxVoices = 6;
 }
 
 } // namespace
