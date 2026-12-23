@@ -5,6 +5,7 @@
 #include "MidiAdapter.h"
 #include "SdPaths.h"
 #include "config.h"
+#include "util_string.h"
 
 #include "fileTransfer.h"
 
@@ -304,8 +305,7 @@ void Synth::rebuildPluginTypes()
       "",
       [](const std::string& name)
       {
-          return name.size() > 5 &&
-                 strcasecmp(name.c_str() + name.size() - 5, ".psyn") == 0;
+          return name.size() > 5 && hasFileExtension(name.c_str(), "psyn");
       },
       std::nullopt);
 
@@ -891,6 +891,11 @@ std::string Synth::getSynthName(int part)
 std::string Synth::getParamFullName(int part, int paramId)
 {
     const auto& metadata = parts[part].patch->getMetadata();
+    // The id can come from a macro modifier stored in a patch file.
+    if (paramId < 0 || paramId >= std::ssize(metadata.params))
+    {
+        return "Empty";
+    }
     const auto& paramName = !metadata.params[paramId].displayName.empty()
                               ? metadata.params[paramId].displayName
                               : "Empty";
