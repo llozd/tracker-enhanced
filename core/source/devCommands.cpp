@@ -11,13 +11,6 @@
 #include "mtAudioEngine.h"
 #include "fx/insertChannels.h"
 
-#ifdef FEATURE_SYNTH
-#include "SdPaths.h"
-#include "Synth.h"
-#include "TrackerImpl.h"
-#include "util_string.h"
-#endif
-
 namespace
 {
 #if FEATURE_REALTIME_FX
@@ -126,53 +119,6 @@ void handleCpu(char* reply, size_t size)
     snprintf(reply, size, "ok cpu avg %d max %d min %d", usage.average, usage.tempMaximum,
              usage.minimum);
 }
-
-#ifdef FEATURE_SYNTH
-// synths [rescan]: the plugin folder, the .psyn files in it and the engines the synth registered.
-void handleSynths(const char* argument, char* reply, size_t size)
-{
-    TrackerImpl* tracker = TrackerImpl::getInstance();
-    Synth& synth = tracker->getSynth();
-    FileSystem* fs = tracker->getPlatform()->getFileSystem();
-    if (strcmp(argument, "rescan") == 0)
-    {
-        synth.rescanPlugins();
-    }
-
-    constexpr int kMaxFiles = 32;
-    constexpr int kMaxNameLen = 31;
-    static char names[kMaxFiles * (kMaxNameLen + 1)];
-    static char* list[kMaxFiles];
-    int fileCount = kMaxFiles;
-    const std::string dir = SdPaths::synthsDir(fs);
-    fs->listDirContents(dir.c_str(),
-                        FileSystem::kFiles,
-                        [](const char* name) { return hasFileExtension(name, "psyn"); },
-                        names,
-                        sizeof(names),
-                        kMaxNameLen,
-                        fileCount,
-                        list);
-
-    const auto& types = synth.getSynthTypes();
-    size_t used = snprintf(reply,
-                           size,
-                           "ok synths card %d dir %s exists %d psyn %d types %d:",
-                           fs->isSdCardInserted(),
-                           dir.c_str(),
-                           fs->exists(dir.c_str()),
-                           fileCount,
-                           static_cast<int>(types.size()));
-    for (int i = 0; i < static_cast<int>(types.size()) && used < size; i++)
-    {
-        used += snprintf(reply + used,
-                         size - used,
-                         " %d=%s",
-                         *types[i],
-                         synth.getInstrumentTypeName(i).c_str());
-    }
-}
-#endif
 } // namespace
 
 // Called by the platform console for commands it does not know. Returns false if unknown.
@@ -190,13 +136,6 @@ bool onDevCommand(const char* command, char* argument, char* reply, size_t size)
         handleCpu(reply, size);
         return true;
     }
-#ifdef FEATURE_SYNTH
-    if (strcmp(command, "synths") == 0)
-    {
-        handleSynths(argument, reply, size);
-        return true;
-    }
-#endif
     return false;
 }
 
