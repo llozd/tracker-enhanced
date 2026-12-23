@@ -522,7 +522,7 @@ uint16_t SdDir::countFilesInSubDirectory(const char* dir_name, enListFileFilter 
 
 bool SdDir::filterFileEntry(const FILINFO& fno, enListFileFilter filter)
 {
-    if (fno.fattrib & AM_HID) // ukryty
+    if ((fno.fattrib & AM_HID) || fno.fname[0] == '.') // ukryty
     {
         return false;
     }
@@ -816,7 +816,7 @@ uint16_t SdDir::createInstrumentsList(char** list, uint8_t list_length, uint32_t
             break;
         }
 
-        if (fno.fattrib & AM_HID) // ukryty
+        if ((fno.fattrib & AM_HID) || fno.fname[0] == '.') // ukryty
         {
             continue;
         }
@@ -914,7 +914,7 @@ uint16_t SdDir::countContainedFiles()
             break;
         }
 
-        if (fno.fattrib & AM_HID) // ukryty
+        if ((fno.fattrib & AM_HID) || fno.fname[0] == '.') // ukryty
         {
             continue;
         }
