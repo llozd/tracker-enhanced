@@ -9,7 +9,7 @@
 > * Position on slices
 > * Effects on rows without a note
 > * Insert effects and buses (Tracker+ and Mini)
-> * Four new synth engines and synth randomise (Tracker+ and Mini)
+> * Three new synth engines and synth randomise (Tracker+ and Mini)
 > * All tracks view and jumping between track halves
 > * Original Tracker build (reduced feature set)
 >
@@ -82,11 +82,12 @@ Three insert slots on every sample track, synth part and the master, set on the 
 Not yet tested on hardware, and CPU limits are still to be measured.
 
 ### 4. New Synth Engines
-On Tracker+ and Mini, alongside the existing engines:
-* MONO (an SH-101 style monosynth), GRIT (an MS800 style digital wave module), PHASE (a CZ-style phase distortion synth) and POLY (a Prophet-5 style analog polysynth). See [`docs/synth_engines.md`](docs/synth_engines.md).
-* **Randomise** on every synth engine, including the existing ones: hold Shift on the synth parameter screen, F7 randomises and F8 brings back the previous patch.
+On Tracker+ and Mini, alongside the engines from Polyend Tracker CE 1.1.0:
+* MONO (an SH-101 style monosynth), GRIT (an MS800 style digital wave module) and POLY (a Prophet-5 style analog polysynth), built as `.psyn` plugins on Polyend's synth SDK. Copy the release's `System/` folder to the microSD card. See [`docs/synth_engines.md`](docs/synth_engines.md).
+* **Randomise** on every synth engine: on the synth patch screen, hold Shift and press Randomize Patch.
+* The synth audio CPU work from Polyend Tracker CE 1.1.0: idle voices and parts sleep, and the engines are faster.
 
-See `synth-engines` and `synth-randomise`.
+See `upstream-synth-audio-cpu`.
 
 ### 5. Playback and Interface Fixes
 * **Legato rolls**: roll hits are gated for the full period, so rolls play as full-length, click-free hits instead of sounding gappy. See `legato-rolls`.
@@ -145,6 +146,9 @@ make mini       # -> build/TrackerMini_ENH_0.1.0rc2.ptf
 
 # Build reference .ptfx Sample Editor effects into editor-fx-sdk/build/Effects/:
 make ptfx
+
+# Synth engine plugins and factory patches into build/System/Synths/:
+make psyn patches
 
 # Clean all build directories:
 make clean
@@ -207,7 +211,7 @@ Full user and developer documentation is available in [`docs/`](docs/Home.md) an
 
 ## License
 
-* **Source Code, SDKs, Open Synth Engines (`core/synth/engines/`), `.ptfx` Sample Editor SDK (`editor-fx-sdk/`), Drivers & Utilities**: Licensed under the **MIT License with a Wholesale Commercial Clone Restriction** (see [`LICENSE`](LICENSE)).
+* **Source Code, SDKs, Open Synth Engines (`synth-plugin-sdk/engines/`), `.ptfx` Sample Editor SDK (`editor-fx-sdk/`), Drivers & Utilities**: Licensed under the **MIT License with a Wholesale Commercial Clone Restriction** (see [`LICENSE`](LICENSE)).
   * **Musicians & Creators**: Using the firmware for commercial music production, albums, paid live performances/gigs, sample packs, and monetized streaming/YouTube content is **expressly permitted**.
   * **Developers & Plugin Authors**: Reusing individual source files, drivers, DSP algorithms, UI widgets, or open-source C++ synth engines (`CHIP`, etc.) in your own open-source or commercial projects—and selling `.ptfx` Sample Editor plugins—is **expressly permitted** under the MIT License.
   * **No Wholesale Commercial Clones**: You may **not** sell compiled `.ptf` firmware builds, manufacture/sell commercial clone hardware running the Tracker firmware, or sell a direct port/wholesale clone of the complete Tracker application as a paid software product.

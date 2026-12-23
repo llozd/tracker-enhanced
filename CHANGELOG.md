@@ -6,9 +6,21 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 
 ## [Unreleased]
 
+### Added
+* **Synth engines from Polyend Tracker CE 1.1.0 (Tracker+ and Mini)**: OXIDE, and PHZ, a phase distortion engine that replaces PHASE.
+* **SD card zip**: the release's `TrackerEnhanced_SD_Card.zip` holds `Effects/`, `Themes/` and `System/` (synth plugins and patches). Copy all three to the root of the microSD card.
+
 ### Changed
 * **Lower output latency (all devices)**: audio leaves the line and USB outputs about 2.9 ms sooner, from Polyend Tracker CE 1.1.0.
 * **Faster screen drawing (all devices)**: the UI draws about 3 to 4 times faster and the display takes much less CPU, from Polyend Tracker CE 1.1.0.
+* **Synth engines are plugins (Tracker+ and Mini)**: every engine is a `.psyn` file in `/System/Synths/`, on Polyend's synth SDK from Tracker CE 1.1.0, with its audio CPU work (idle voices and parts sleep, faster engines). MONO, GRIT and POLY are rebuilt as plugins. See [`docs/synth_engines.md`](docs/synth_engines.md).
+* **Synth randomise (Tracker+ and Mini)**: now Polyend's, on every engine: hold Shift and press Randomize Patch on the synth patch screen.
+* **Sample memory (Tracker+ and Mini)**: 4 MB smaller, for the 6 MB synth plugin pool.
+* Project files are version 22. Older projects keep their MONO, GRIT, POLY and stock engine parts; a part on PHASE opens with its defaults. Patches in the old `/Patches/<ENGINE>/` folders move to `/System/Synths/Patches/<ENGINE>/` on the first boot.
+
+### Removed
+* **PHASE synth engine**: PHZ replaces it.
+* **Previous patch (F8)** after a randomise.
 
 ---
 

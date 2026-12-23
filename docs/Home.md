@@ -30,7 +30,7 @@ Welcome to the official documentation for **Polyend Tracker Community Edition (C
 * **[Global File Browser Developer Guide (`docs/global_file_browser.md`)](global_file_browser.md)**
   * Unified SD-card file, `.wav`, and package-folder browser (`GlobalFileBrowser`), 6 operation modes, one-call helpers, `GlobalFileBrowserConfig` inspector/audition/delete hooks, `Left`-arrow jump-to-top, and `24 KB` scratch memory + FatFs handle safety rules.
 * **[Custom Synth Engine & `.psyn` Plugin SDK (`docs/custom_synth_sdk.md`)](custom_synth_sdk.md)**
-  * Complete developer guide (`synth-plugin-sdk/` + `synth/include/PolySynth/sdk/`) for building cross-device loadable `.psyn` synth engines (`/Synths/*.psyn`), sample-based `SampleSlot` engines (`/SynthSamples/<CODE_NAME>/`), `PsynHostApi` direct SD/WAV I/O, and `GlobalFileBrowser` patch/sample workflows.
+  * Complete developer guide (`synth-plugin-sdk/` + `synth/include/PolySynth/sdk/`) for building cross-device loadable `.psyn` synth engines (`/System/Synths/*.psyn`), sample-based `SampleSlot` engines (`/System/Synths/Samples/<CODE_NAME>/`), `PsynHostApi` direct SD/WAV I/O, and `GlobalFileBrowser` patch/sample workflows.
 * **[Modular Sample Editor Effects & `.ptfx` Developer SDK (`docs/modular_effects_system.md`)](modular_effects_system.md)**
   * Complete C/C++ developer guide (`editor-fx-sdk/`), `PTFX_PARAM_FILE` / `PTFX_PARAM_SAVE_FILE`, `PtfxHostApi` SD I/O & `232 KB` secondary WAV buffer, 472-byte `PtfxHeader` binary spec, and automatic `.ptp` effect presets across all 3 Tracker devices.
 * **[Repository README - Build Instructions & PR Guidelines (`README.md`)](../README.md)**

@@ -1,6 +1,6 @@
 # Upstream synth plugins and audio CPU
 
-**Status: planned**
+**Status: implemented**, untested on hardware. Audio CPU before and after to be measured.
 
 **Platforms:** the synth plugin system is Plus and Mini only (`FEATURE_SYNTH`). The audio CPU work in `core/libs/Audio` applies to all three devices.
 
@@ -30,6 +30,13 @@ Rather than merging upstream's synth system into ours, remove our synth layer an
 - **Projects:** a project version step remaps each synth part's model from our index to the new engine list. A part on PHASE starts from its defaults, as in project version 21 (its parameters do not map onto PHZ).
 - **`.patch` files:** factory patches are regenerated for the new IDs. User patches in our engines' folders have their ID rewritten once, on boot or on load, by folder (a MONO folder patch with ID 10 becomes MONO's new ID, not PHZ). PHASE patches are left on the card but no longer listed.
 - **SD card:** `Patches/`, `Effects/` and `Themes/` move under `/System/`, with the release zip and docs to match.
+
+### As built
+- **Project file version 22** (`recoveryProjectVersion21`): each part's rc 2 model index maps to its old engine ID, then its new ID (`core/synth/LegacyEngines.cpp`), then its place in the plugin list. The part's workspace patch gets the new ID in place: the ID is the patch's first field and one byte long both before and after (10, 11, 14 become 32, 33, 34). A part on PHASE, or with a PHASE patch, loses its workspace patch and starts from its defaults. Nothing in the project struct changes.
+- **Patch library:** on boot, the patches in `/Patches/<ENGINE>/` move to `/System/Synths/Patches/<ENGINE>/` with their new ID, so the rewrite goes by the ID in the file, not by folder. PHASE patches, and any whose name is already taken, stay in `/Patches/`.
+- **Only the synth folders moved under `/System/`.** Upstream's commit also moved effects, themes, fonts and the config, and changed the Games browser; we kept ours, so `Effects/` and `Themes/` stay at the root of the card. The release's SD card zip holds `Effects/`, `Themes/` and `System/`.
+- **Sample memory on Plus and Mini shrank by 4 MB**, not 6: the pool also took the last 2 MB of `EXTERNAL_RAM` headroom (99.2% used).
+- **Fixed IDs:** MONO 32, GRIT 33, POLY 34, set in `synth-plugin-sdk/Makefile`.
 
 ## Risks
 - **Inserts and buses:** our insert slots and bus outputs are attached to the synth parts in the files upstream rewrote (`synth_PolySynth`, `Synth.cpp`, `SynthEditor`, `mtAudioEngine`). They have to be re-attached to upstream's versions. This is the bulk of the work.
