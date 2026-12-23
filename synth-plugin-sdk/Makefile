@@ -38,7 +38,10 @@ LDFLAGS       := -nostartfiles --specs=nano.specs \
                  -Wl,--wrap=malloc -Wl,--wrap=free -Wl,--wrap=calloc \
                  -Wl,--wrap=_malloc_r -Wl,--wrap=_free_r -Wl,--wrap=_calloc_r
 
-all: $(BUILD_DIR)/CHIP.psyn $(BUILD_DIR)/OXIDE.psyn
+# Tracker Enhanced engines, built by ENH_ENGINE_RULES below
+ENH_ENGINES   := MONO GRIT POLY
+
+all: $(BUILD_DIR)/CHIP.psyn $(BUILD_DIR)/OXIDE.psyn $(ENH_ENGINES:%=$(BUILD_DIR)/%.psyn)
 
 $(BUILD_DIR)/CHIP.elf: $(SDK_DIR)/engines/chip.cpp $(SDK_DIR)/include/psyn/psyn_plugin.h $(SDK_DIR)/include/psyn/psyn_cpp_bridge.h $(SDK_DIR)/tools/psyn.ld
 	@mkdir -p $(BUILD_DIR)
@@ -88,6 +91,39 @@ $(BUILD_DIR)/OXIDE.psyn: $(BUILD_DIR)/OXIDE.elf $(SDK_DIR)/tools/psyn_builder.py
 		--supports-idle-sleep 1 \
 		--has-voice-tick-idle 1 \
 		--has-randomize-patch 1
+
+# Tracker Enhanced engines (openspec upstream-synth-audio-cpu). Their type ids are fixed from 32,
+# above upstream's, and stored in patches and projects: never change or reuse one.
+# <code name>: source, type id, display name, default voices, max voices
+MONO_ENGINE := mono 32 Mono 4 4
+GRIT_ENGINE := grit 33 Grit 4 8
+POLY_ENGINE := poly 34 Poly 4 6
+ENH_HEADERS := $(SDK_DIR)/engines/EngineKit.h $(SDK_DIR)/engines/GritWaves.h $(SDK_DIR)/engines/enh_random.h
+
+define ENH_ENGINE_RULES
+$(BUILD_DIR)/$(1).elf: $(SDK_DIR)/engines/$(word 1,$($(1)_ENGINE)).cpp $(ENH_HEADERS) $(SDK_DIR)/include/psyn/psyn_plugin.h $(SDK_DIR)/include/psyn/psyn_cpp_bridge.h $(SDK_DIR)/tools/psyn.ld
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $$< $(LDFLAGS) -o $$@
+
+$(BUILD_DIR)/$(1).psyn: $(BUILD_DIR)/$(1).elf $(SDK_DIR)/tools/psyn_builder.py
+	$(PYTHON) $(SDK_DIR)/tools/psyn_builder.py \
+		--elf $$< \
+		--out $$@ \
+		--code-name "$(1)" \
+		--display-name "$(word 3,$($(1)_ENGINE))" \
+		--patch-folder "$(1)" \
+		--type-id-wave $(word 2,$($(1)_ENGINE)) \
+		--type-id-play-tracker $(word 2,$($(1)_ENGINE)) \
+		--default-voices $(word 4,$($(1)_ENGINE)) \
+		--max-voices $(word 5,$($(1)_ENGINE)) \
+		--output-channels 1 \
+		--renders-aux 0 \
+		--has-sample-slots 0 \
+		--supports-idle-sleep 1 \
+		--has-voice-tick-idle 0 \
+		--has-randomize-patch 1
+endef
+$(foreach e,$(ENH_ENGINES),$(eval $(call ENH_ENGINE_RULES,$(e))))
 
 clean:
 	rm -rf $(BUILD_DIR)
