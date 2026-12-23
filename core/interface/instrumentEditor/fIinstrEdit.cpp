@@ -75,6 +75,11 @@ static void onNoteKeyboardHide();
 void cInstrumentEditor::update()
 {
     moduleRefresh = 0;
+#if GUI_HANDLE_SYNTH
+    updatePendingSynthModel();
+    // Keep updating until a model picked with the encoder is applied.
+    moduleRefresh = pendingSynthModelCommit;
+#endif
 }
 
 void cInstrumentEditor::start(uint32_t options)

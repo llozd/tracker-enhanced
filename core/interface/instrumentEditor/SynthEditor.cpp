@@ -485,6 +485,7 @@ void cInstrumentEditor::changeSynthModel(int16_t value, bool deferCommit)
     {
         pendingSynthModelTimestampMs =
           TrackerImpl::getInstance()->getPlatform()->getTimer()->millis();
+        moduleRefresh = 1; // update() applies it after kSynthModelCommitDelayMs
         return;
     }
 
