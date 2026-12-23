@@ -154,8 +154,7 @@ bool Synth::loadPatch(int part, const char* name)
 {
     assert(part < kSynthParts);
 
-    if (isPatchForPart(*patchStore, name, part) &&
-        patchStore->loadPatch(name, *parts[part].patch, true))
+    if (patchStore->loadPatch(name, *parts[part].patch, true))
     {
         setPatch(part, std::move(parts[part].patch), name);
         return true;
@@ -214,9 +213,7 @@ bool Synth::loadPatchFromWorkspace(int part, std::optional<std::string> override
         parts[part].patchName = std::move(*overrideName);
     }
 
-    const std::string workspaceName = fmt::format("{}", part);
-    if (!isPatchForPart(*patchStoreWorkspace, workspaceName, part) ||
-        !patchStoreWorkspace->loadPatch(workspaceName, *parts[part].patch, true))
+    if (!patchStoreWorkspace->loadPatch(fmt::format("{}", part), *parts[part].patch, true))
     {
         if (!loadPatch(part, parts[part].patchName.c_str()))
         {
@@ -227,11 +224,6 @@ bool Synth::loadPatchFromWorkspace(int part, std::optional<std::string> override
 
     parts[part].patchDirty = false;
     return fileLoaded;
-}
-
-bool Synth::isPatchForPart(polysynth::PatchStore& store, const std::string& name, int part)
-{
-    return store.loadPatchInstrumentType(name) == parts[part].instrumentTypeId;
 }
 
 void Synth::saveDirtyWorkspacePatches()
@@ -342,11 +334,6 @@ std::string Synth::getSynthName(int part)
 std::string Synth::getParamFullName(int part, int paramId)
 {
     const auto& metadata = parts[part].patch->getMetadata();
-    // The id can come from a macro modifier stored in a patch file.
-    if (paramId < 0 || paramId >= std::ssize(metadata.params))
-    {
-        return "Empty";
-    }
     const auto& paramName = !metadata.params[paramId].displayName.empty()
                               ? metadata.params[paramId].displayName
                               : "Empty";

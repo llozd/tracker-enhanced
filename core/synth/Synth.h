@@ -39,11 +39,7 @@ class Synth
                                                 polysynth::InstrumentTypeId::kVASynth,
                                                 polysynth::InstrumentTypeId::kFMSynth,
                                                 polysynth::InstrumentTypeId::kDrumSynth,
-                                                polysynth::InstrumentTypeId::kShapingSynth, polysynth::InstrumentTypeId::kChiptuneSynth,
-                                                polysynth::InstrumentTypeId::kMonoSynth,
-                                                polysynth::InstrumentTypeId::kGritSynth,
-                                                polysynth::InstrumentTypeId::kPhaseSynth,
-                                                polysynth::InstrumentTypeId::kPolyAnalogSynth };
+                                                polysynth::InstrumentTypeId::kShapingSynth, polysynth::InstrumentTypeId::kChiptuneSynth };
     static constexpr auto kInitPatchName = "Init";
 
     Synth();
@@ -112,8 +108,6 @@ class Synth
     FileSystem* filesystem;
 
     void setPatch(int part, std::shared_ptr<polysynth::Patch> patch, std::string name);
-    // Whether the patch is for the part's engine: one for another engine is never loaded into it.
-    bool isPatchForPart(polysynth::PatchStore& store, const std::string& name, int part);
 
     friend class PolySynth;
 };

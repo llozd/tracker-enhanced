@@ -78,14 +78,6 @@ enum enDisplayBitmaps
     kBitmapShaper,
     kBitmapMiniCHIP,
     kBitmapCHIP,
-    kBitmapMiniMONO,
-    kBitmapMONO,
-    kBitmapMiniGRIT,
-    kBitmapGRIT,
-    kBitmapMiniPHASE,
-    kBitmapPHASE,
-    kBitmapMiniPOLY,
-    kBitmapPOLY,
 
 #endif
 
