@@ -2,6 +2,7 @@
 
 #include "Synth.h"
 #include "FileSystemAdapter.h"
+#include "LegacyEngines.h"
 #include "MidiAdapter.h"
 #include "SdPaths.h"
 #include "config.h"
@@ -149,6 +150,7 @@ void Synth::init(Platform* platform, std::function<tiny_optional<float>()> getTe
     SdPaths::ensureDir(filesystem, synthsDir);
     SdPaths::ensureDir(filesystem, patchesDir);
     SdPaths::ensureDir(filesystem, samplesDir);
+    legacyengines::migratePatchLibrary(filesystem);
 
     auto synthsAdapter = std::make_unique<FileSystemAdapter>(synthsDir, filesystem);
     synth->addFileSystem(polysynth::Synth::FileSystemId::kSynths, std::move(synthsAdapter));
