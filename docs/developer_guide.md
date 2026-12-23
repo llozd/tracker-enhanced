@@ -232,6 +232,7 @@ The port is a plain CDC-ACM serial port (baud rate is irrelevant). The host send
 | `flash <name>` | `@ok flash pending`, then the device resets; or `@err ...` | Remounts the SD card, checks that `/Firmware/<name>` exists, then starts the same bootloader hand-off as **Config > Firmware > Firmware update**. `<name>` is a bare filename of at most `31` characters. |
 | `reboot` | `@ok reboot pending` | Resets the MCU (and makes a Tracker Mini start again without the power button). |
 | `cpu` | `@ok cpu avg <n> max <n> min <n>` | Audio load in percent of a block since the last `cpu` (the maximum resets on each read). |
+| `synths [rescan]` | `@ok synths card <0/1> dir <path> exists <0/1> psyn <n> types <n>: <id>=<name> ...` | Plus and Mini. The synth plugin folder, how many `.psyn` files it holds and the engines the synth registered (the Model list). `rescan` scans the folder again first. |
 | `fx list` | `@ok OFF EQ3 PQ COMP ...` | Lists the insert effect types (realtime-effects). |
 | `fx <channel> <slot> <type> [params]` | `@ok fx t1 1 COMP` | Sets an insert slot: channel `t1`-`t8`, `s1`-`s3` or `m` (master), slot `1`-`3`, type by name or number (`off` clears it), then optional parameters in order (the rest keep their defaults). |
 | `help` | `@ok commands: ...` | Lists the commands. |
