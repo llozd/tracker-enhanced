@@ -6,7 +6,7 @@ Every engine, stock or ours, is a `.psyn` plugin loaded from the microSD card. T
 
 **Randomise**: on the synth patch screen, hold Shift and the Init Patch button reads Randomize. It works on every engine. Our three keep the tuning, glide and volume, and keep envelopes and the cutoff in a playable range.
 
-**Projects from rc 2 and older** open with MONO, GRIT and POLY parts as they were. A part on PHASE opens with its defaults: PHZ, Polyend's phase distortion engine, replaces it. On the first boot, patches saved in the old `/Patches/<ENGINE>/` folders move to `/System/Synths/Patches/<ENGINE>/` (PHASE patches stay where they are).
+**Projects and patches from rc 2 and older** do not carry over: the plugins use new engine IDs, so a synth part from an old project may open on the wrong engine. Start synth projects again. PHZ, Polyend's phase distortion engine, replaces PHASE.
 
 ---
 

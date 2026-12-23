@@ -32,8 +32,7 @@ Rather than merging upstream's synth system into ours, remove our synth layer an
 - **SD card:** `Patches/`, `Effects/` and `Themes/` move under `/System/`, with the release zip and docs to match.
 
 ### As built
-- **Project file version 22** (`recoveryProjectVersion21`): each part's rc 2 model index maps to its old engine ID, then its new ID (`core/synth/LegacyEngines.cpp`), then its place in the plugin list. The part's workspace patch gets the new ID in place: the ID is the patch's first field and one byte long both before and after (10, 11, 14 become 32, 33, 34). A part on PHASE, or with a PHASE patch, loses its workspace patch and starts from its defaults. Nothing in the project struct changes.
-- **Patch library:** on boot, the patches in `/Patches/<ENGINE>/` move to `/System/Synths/Patches/<ENGINE>/` with their new ID, so the rewrite goes by the ID in the file, not by folder. PHASE patches, and any whose name is already taken, stay in `/Patches/`.
+- **No migration.** Only the maintainer has used the custom engines so far, and starts projects again, so the project and patch migration above was dropped. Project files stay at version 21 (the format did not change). An rc 2 project with synth parts may open on the wrong engines, and patches saved in `/Patches/` are not listed.
 - **Only the synth folders moved under `/System/`.** Upstream's commit also moved effects, themes, fonts and the config, and changed the Games browser; we kept ours, so `Effects/` and `Themes/` stay at the root of the card. The release's SD card zip holds `Effects/`, `Themes/` and `System/`.
 - **Sample memory on Plus and Mini shrank by 4 MB**, not 6: the pool also took the last 2 MB of `EXTERNAL_RAM` headroom (99.2% used).
 - **Fixed IDs:** MONO 32, GRIT 33, POLY 34, set in `synth-plugin-sdk/Makefile`.

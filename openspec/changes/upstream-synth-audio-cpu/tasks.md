@@ -18,9 +18,9 @@
 - [x] Regenerate factory patches for the new IDs
 
 ## Migration
-- [x] Project version step: remap synth part models, reset parts on PHASE
-- [x] Rewrite the ID of user patches in our engines' folders
-- [ ] rc 2 projects and patches open with the same engines and sound
+Dropped: only the maintainer has used the custom engines so far, and starts projects again.
+- [x] ~~Project version step: remap synth part models, reset parts on PHASE~~ (written, then removed)
+- [x] ~~Rewrite the ID of user patches in our engines' folders~~ (written, then removed)
 
 ## After
 - [ ] Measure audio CPU on hardware again, against the baseline

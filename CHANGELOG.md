@@ -16,7 +16,7 @@ All notable changes to the **Polyend Tracker Community Edition (CE)** firmware a
 * **Synth engines are plugins (Tracker+ and Mini)**: every engine is a `.psyn` file in `/System/Synths/`, on Polyend's synth SDK from Tracker CE 1.1.0, with its audio CPU work (idle voices and parts sleep, faster engines). MONO, GRIT and POLY are rebuilt as plugins. See [`docs/synth_engines.md`](docs/synth_engines.md).
 * **Synth randomise (Tracker+ and Mini)**: now Polyend's, on every engine: hold Shift and press Randomize Patch on the synth patch screen.
 * **Sample memory (Tracker+ and Mini)**: 4 MB smaller, for the 6 MB synth plugin pool.
-* Project files are version 22. Older projects keep their MONO, GRIT, POLY and stock engine parts; a part on PHASE opens with its defaults. Patches in the old `/Patches/<ENGINE>/` folders move to `/System/Synths/Patches/<ENGINE>/` on the first boot.
+* **Projects from rc 2 and older with synth parts** do not carry over: start synth projects again, and save MONO, GRIT and POLY patches again (the plugins use new engine IDs).
 
 ### Removed
 * **PHASE synth engine**: PHZ replaces it.

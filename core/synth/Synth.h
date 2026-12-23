@@ -72,8 +72,6 @@ class Synth
 
     std::string getInstrumentTypeName(int typeIdx);
     int getInstrumentTypeIdx(int part);
-    // The model list position of an engine, or -1 when its plugin is not on the card.
-    int getInstrumentTypeIdxOf(polysynth::InstrumentTypeId typeId) const;
     std::string getPatchName(int part);
     std::string getSynthName(int part);
     std::string getParamFullName(int part, int paramId);

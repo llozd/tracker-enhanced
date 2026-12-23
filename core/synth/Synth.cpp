@@ -2,7 +2,6 @@
 
 #include "Synth.h"
 #include "FileSystemAdapter.h"
-#include "LegacyEngines.h"
 #include "MidiAdapter.h"
 #include "SdPaths.h"
 #include "config.h"
@@ -150,7 +149,6 @@ void Synth::init(Platform* platform, std::function<tiny_optional<float>()> getTe
     SdPaths::ensureDir(filesystem, synthsDir);
     SdPaths::ensureDir(filesystem, patchesDir);
     SdPaths::ensureDir(filesystem, samplesDir);
-    legacyengines::migratePatchLibrary(filesystem);
 
     auto synthsAdapter = std::make_unique<FileSystemAdapter>(synthsDir, filesystem);
     synth->addFileSystem(polysynth::Synth::FileSystemId::kSynths, std::move(synthsAdapter));
@@ -856,13 +854,13 @@ std::string Synth::getInstrumentTypeName(int typeIdx)
 
 int Synth::getInstrumentTypeIdx(int part)
 {
-    return std::max(0, getInstrumentTypeIdxOf(parts[part].instrumentTypeId));
-}
+    auto it = std::ranges::find(synthTypes, parts[part].instrumentTypeId);
+    if (it == synthTypes.end())
+    {
+        return 0;
+    }
 
-int Synth::getInstrumentTypeIdxOf(polysynth::InstrumentTypeId typeId) const
-{
-    auto it = std::ranges::find(synthTypes, typeId);
-    return it == synthTypes.end() ? -1 : static_cast<int>(std::distance(synthTypes.begin(), it));
+    return std::distance(synthTypes.begin(), it);
 }
 
 int Synth::getSend(int part, int sendIdx)
