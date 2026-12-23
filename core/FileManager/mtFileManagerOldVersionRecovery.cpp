@@ -8,6 +8,7 @@
 
 #if FILEMANAGER_HANDLE_SYNTH == 1
 #include "Synth.h"
+#include "LegacyEngines.h"
 #endif
 
 static void recoveryProjectVersion1();
@@ -30,6 +31,7 @@ static void recoveryProjectVersion17();
 static void recoveryProjectVersion18();
 static void recoveryProjectVersion19();
 static void recoveryProjectVersion20();
+static void recoveryProjectVersion21();
 static void recoveryInstrumentVersion1();
 static void recoveryInstrumentVersion2();
 static void recoveryInstrumentVersion3();
@@ -66,6 +68,7 @@ mtVersionRecovery::mtVersionRecovery()
     recoveryProjectFunction[17] = recoveryProjectVersion18;
     recoveryProjectFunction[18] = recoveryProjectVersion19;
     recoveryProjectFunction[19] = recoveryProjectVersion20;
+    recoveryProjectFunction[20] = recoveryProjectVersion21;
 
     // INSTRUMENT
     recoveryInstrumentFunction[0] = recoveryInstrumentVersion1;
@@ -76,6 +79,45 @@ mtVersionRecovery::mtVersionRecovery()
     recoveryInstrumentFunction[5] = recoveryInstrumentVersion6;
     recoveryInstrumentFunction[6] = recoveryInstrumentVersion7;
     recoveryInstrumentFunction[7] = recoveryInstrumentVersion8;
+}
+
+// Version 21 (rc 2) and older saved synth engines with the ids from before the .psyn plugins
+// (legacyengines). The workspace patches get the new ids, synthType becomes the engine's place in
+// the plugin list, and a part whose engine is gone starts again from its defaults.
+void recoveryProjectVersion21()
+{
+#if FILEMANAGER_HANDLE_SYNTH == 1
+    using namespace legacyengines;
+    Synth& synth = TrackerImpl::getInstance()->getSynth();
+    FileSystem* fs = TrackerImpl::getInstance()->getPlatform()->getFileSystem();
+    strMtProjectRemote* project = versionRecovery.getReadedProject();
+    for (int part = 0; part < kSynthInstrumentsCount; part++)
+    {
+        SynthPartSettings& settings = project->values.synthPart[part];
+        const bool known = settings.synthType >= 0 &&
+                           settings.synthType < static_cast<int32_t>(kRc2SynthTypes.size());
+        const int typeId = known ? newTypeId(kRc2SynthTypes[settings.synthType]) : kDropped;
+
+        char patchPath[32];
+        snprintf(patchPath, sizeof(patchPath), "/%s/%d.patch", cWorkspacePath, part);
+        const bool hasPatch = fs->exists(patchPath);
+        const bool patchDropped =
+          hasPatch && rewritePatchFile(fs, patchPath) == PatchResult::kDropped;
+        if (typeId == kDropped || patchDropped)
+        {
+            if (hasPatch)
+            {
+                fs->remove(patchPath);
+            }
+            synth.initSynthPartSettings(part, settings);
+        }
+        else
+        {
+            const auto engine = static_cast<polysynth::InstrumentTypeId>(typeId);
+            settings.synthType = std::max(0, synth.getInstrumentTypeIdxOf(engine));
+        }
+    }
+#endif
 }
 // zwraca wskaznik do aktywnego odczytanego projektu
 strMtProjectRemote* mtVersionRecovery::getReadedProject()
@@ -417,7 +459,7 @@ void recoveryProjectVersion20()
         SynthPartSettings& settings = project->values.synthPart[part];
         if (settings.synthType == kDropped[0] || settings.synthType == kDropped[1])
         {
-            TrackerImpl::getInstance()->getSynth().initSynthPartSettings(part, settings);
+            settings.synthType = -1; // recoveryProjectVersion21 resets the part
         }
         else
         {

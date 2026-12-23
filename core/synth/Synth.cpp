@@ -856,13 +856,13 @@ std::string Synth::getInstrumentTypeName(int typeIdx)
 
 int Synth::getInstrumentTypeIdx(int part)
 {
-    auto it = std::ranges::find(synthTypes, parts[part].instrumentTypeId);
-    if (it == synthTypes.end())
-    {
-        return 0;
-    }
+    return std::max(0, getInstrumentTypeIdxOf(parts[part].instrumentTypeId));
+}
 
-    return std::distance(synthTypes.begin(), it);
+int Synth::getInstrumentTypeIdxOf(polysynth::InstrumentTypeId typeId) const
+{
+    auto it = std::ranges::find(synthTypes, typeId);
+    return it == synthTypes.end() ? -1 : static_cast<int>(std::distance(synthTypes.begin(), it));
 }
 
 int Synth::getSend(int part, int sendIdx)
