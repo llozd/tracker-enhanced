@@ -10,6 +10,7 @@
 #include "AudioDataUtilities.h"
 #include "fileManager.h"
 #include "fileTransfer.h"
+#include "SdPaths.h"
 
 #include <cctype>
 #include <cstdlib>
@@ -532,8 +533,5 @@ void cFileManager::createProjectsAndModFolders()
 
 void cFileManager::createPatchesFolder()
 {
-    if (!fileSystem->exists(cDefaultPatchesPath))
-    {
-        fileSystem->mkdir(0, cDefaultPatchesPath);
-    }
+    SdPaths::ensureDir(fileSystem, SdPaths::synthPatchesDir(fileSystem));
 }

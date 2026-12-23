@@ -97,8 +97,6 @@ const char cProjectFileName[] = "project.mt";
 
 const char cProjectsRecentFilePath[] = "Projects/recents";
 
-const char cDefaultPatchesPath[] = "Patches";
-
 const uint8_t WORKSPACE_SAMPLES_FORMAT_MAX_LENGTH = 38;
 
 const uint8_t WORKSPACE_INSTRUMENTS_FORMAT_MAX_LENGTH = 47;
