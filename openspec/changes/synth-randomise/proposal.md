@@ -1,6 +1,6 @@
 # Synth randomise
 
-**Status: implemented**, untested on hardware
+**Status: superseded** by [upstream-synth-audio-cpu](../upstream-synth-audio-cpu/proposal.md): every engine now randomises through its own `randomizePatch()`, and Previous is gone.
 
 **Platforms:** Plus and Mini only. Synth engines need `FEATURE_SYNTH`, which is off on the Original.
 

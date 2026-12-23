@@ -1,6 +1,6 @@
 # Upstream synth plugins and audio CPU
 
-**Status: planned**
+**Status: implemented**, untested on hardware. Audio CPU before and after to be measured.
 
 **Platforms:** the synth plugin system is Plus and Mini only (`FEATURE_SYNTH`). The audio CPU work in `core/libs/Audio` applies to all three devices.
 
@@ -30,6 +30,12 @@ Rather than merging upstream's synth system into ours, remove our synth layer an
 - **Projects:** a project version step remaps each synth part's model from our index to the new engine list. A part on PHASE starts from its defaults, as in project version 21 (its parameters do not map onto PHZ).
 - **`.patch` files:** factory patches are regenerated for the new IDs. User patches in our engines' folders have their ID rewritten once, on boot or on load, by folder (a MONO folder patch with ID 10 becomes MONO's new ID, not PHZ). PHASE patches are left on the card but no longer listed.
 - **SD card:** `Patches/`, `Effects/` and `Themes/` move under `/System/`, with the release zip and docs to match.
+
+### As built
+- **No migration.** Only the maintainer has used the custom engines so far, and starts projects again, so the project and patch migration above was dropped. Project files stay at version 21 (the format did not change). An rc 2 project with synth parts may open on the wrong engines, and patches saved in `/Patches/` are not listed.
+- **Only the synth folders moved under `/System/`.** Upstream's commit also moved effects, themes, fonts and the config, and changed the Games browser; we kept ours, so `Effects/` and `Themes/` stay at the root of the card. The release's SD card zip holds `Effects/`, `Themes/` and `System/`.
+- **Sample memory on Plus and Mini shrank by 4 MB**, not 6: the pool also took the last 2 MB of `EXTERNAL_RAM` headroom (99.2% used).
+- **Fixed IDs:** MONO 32, GRIT 33, POLY 34, set in `synth-plugin-sdk/Makefile`.
 
 ## Risks
 - **Inserts and buses:** our insert slots and bus outputs are attached to the synth parts in the files upstream rewrote (`synth_PolySynth`, `Synth.cpp`, `SynthEditor`, `mtAudioEngine`). They have to be re-attached to upstream's versions. This is the bulk of the work.

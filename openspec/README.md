@@ -6,7 +6,7 @@ Change records for Tracker Enhanced, in [OpenSpec](https://github.com/Fission-AI
 | :--- | :--- |
 | [lines-per-beat](changes/lines-per-beat/proposal.md) | Complete (PRs #3 to #7), tested on Tracker+ |
 | [extended-midi-cc](changes/extended-midi-cc/proposal.md) | Planned |
-| [upstream-synth-audio-cpu](changes/upstream-synth-audio-cpu/proposal.md) | Planned |
+| [upstream-synth-audio-cpu](changes/upstream-synth-audio-cpu/proposal.md) | Implemented, untested on hardware |
 | [realtime-effects](changes/realtime-effects/proposal.md) | Implemented, untested on hardware |
 | [bus-channels](changes/bus-channels/proposal.md) | Implemented, untested on hardware |
 | [legato-rolls](changes/legato-rolls/proposal.md) | Implemented, untested on hardware |
@@ -17,8 +17,8 @@ Change records for Tracker Enhanced, in [OpenSpec](https://github.com/Fission-AI
 | [fx-only-row-instrument](changes/fx-only-row-instrument/proposal.md) | Implemented, untested on hardware |
 | [original-tracker-support](changes/original-tracker-support/proposal.md) | In progress: builds, untested on hardware |
 | [row-number-beat-shading](changes/row-number-beat-shading/proposal.md) | Implemented, untested on hardware |
-| [synth-engines](changes/synth-engines/proposal.md) | Implemented, untested on hardware |
-| [synth-randomise](changes/synth-randomise/proposal.md) | Implemented, untested on hardware |
+| [synth-engines](changes/synth-engines/proposal.md) | Superseded by upstream-synth-audio-cpu |
+| [synth-randomise](changes/synth-randomise/proposal.md) | Superseded by upstream-synth-audio-cpu |
 | [track-half-jump](changes/track-half-jump/proposal.md) | Implemented, untested on hardware |
 | [all-tracks-view](changes/all-tracks-view/proposal.md) | Implemented, untested on hardware |
 | [performance-lpb-scaling](changes/performance-lpb-scaling/proposal.md) | Implemented, untested on hardware |

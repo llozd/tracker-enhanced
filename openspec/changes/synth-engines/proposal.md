@@ -1,6 +1,6 @@
 # Synth engines
 
-**Status: implemented**, untested on hardware. CPU at full polyphony to be measured.
+**Status: superseded** by [upstream-synth-audio-cpu](../upstream-synth-audio-cpu/proposal.md): MONO, GRIT and POLY are now `.psyn` plugins and PHASE is gone (PHZ replaces it).
 
 **Platforms:** Plus and Mini only. Synth engines need `FEATURE_SYNTH`, which is off on the Original.
 

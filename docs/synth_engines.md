@@ -1,8 +1,12 @@
 # Tracker Enhanced Synth Engines (Tracker+ and Tracker Mini)
 
-Tracker Enhanced adds synth engines alongside the stock ones (ACD, FAT, VAP, WTFM, PERC, DIRT, CHIP). Pick one as the **Model** of a synth part on the instrument's parameter screen. Like the stock engines, they are not available on the Original Tracker.
+Tracker Enhanced adds three synth engines, MONO, GRIT and POLY, to the ones from Polyend Tracker CE 1.1.0 (ACD, FAT, VAP, WTFM, PERC, DIRT, CHIP, OXIDE and PHZ). Pick one as the **Model** of a synth part on the instrument's parameter screen. Like the stock engines, they are not available on the Original Tracker.
 
-Factory patches come in the release's `Patches/` folder: copy it to the root of the microSD card, next to `Effects/`.
+Every engine, stock or ours, is a `.psyn` plugin loaded from the microSD card. The release's SD card zip has them in `System/Synths/`, with the factory patches in `System/Synths/Patches/<ENGINE>/`: copy its `System/` folder to the root of the card. An engine whose plugin is missing is not in the Model list.
+
+**Randomise**: on the synth patch screen, hold Shift and the Init Patch button reads Randomize. It works on every engine. Our three keep the tuning, glide and volume, and keep envelopes and the cutoff in a playable range.
+
+**Projects and patches from rc 2 and older** do not carry over: the plugins use new engine IDs, so a synth part from an old project may open on the wrong engine. Start synth projects again. PHZ, Polyend's phase distortion engine, replaces PHASE.
 
 ---
 
@@ -58,31 +62,6 @@ The 21 waves: SINE, TRI, SAW, SQR, P25, P12, ORGN, OCTV, FIFT, HOLW, BUZZ, AH, E
 Macros: Wave, Step Time, Crossfade, Jump, Layer and Grit / Bits. Velocity controls the volume.
 
 Factory patches (24): Digi Saw, Grit Bass, Wave Choir, Seq Organ, Chip Arp, Dust Keys, Ping Pad, Alias Lead, Noise Sweep, Step Rhythm, Glass Scan, Random Bits, Sine Bass, Drawbar Organ, Vox Choir, Bell Steps, Buzz Lead, Fold Scan, Sync Sweep, Reso Pad, Lo-Fi Keys, Dust Hats, Step Seq Bass, Random Arp.
-
----
-
-## PHASE
-
-A phase distortion synth in the manner of Casio's CZ series. Each oscillator reads a cosine through a bent phase: **DCW** sets how far it bends, from a pure sine at 0 to the full wave shape at 100 %. Two lines, each with two waves that alternate cycle by cycle, their own DCW envelope and a level; the second line can be detuned, mixed or ring modulated. Up to 8 voices.
-
-Waves: Saw, Square, Pulse, Double Sine, Saw-Pulse and the three resonance waves (Reso Saw, Reso Tri, Reso Trap), whose resonant peak rises with DCW. Wave B can be Off (Wave A every cycle).
-
-| Section | Parameter | What it does |
-| :--- | :--- | :--- |
-| **Line 1, Line 2** | Wave A, Wave B | The two waves the line alternates between, cycle by cycle |
-| | DCW | The distortion before the envelope: 0 is a sine |
-| | DCW Env | How far the DCW envelope adds to (or takes from) DCW |
-| | DCW Att, Dec, Sus, Rel | The line's DCW envelope, which sweeps the timbre like a filter envelope |
-| **Lines** | Line Mode | Line 1, Line 2, 1 + 2 (mixed) or 1 × 2 Ring |
-| | L2 Level, L2 Detune, L2 Fine | Line 2's level in 1 + 2, its transposition (±24) and fine detune |
-| | Noise | Noise modulation for a rough, breathy edge |
-| | Key Follow | Less distortion for high notes, as on the original (keeps the top end clean) |
-| **Amplifier** | Attack, Decay, Sustain, Release, Vibrato Rate, Vibrato Depth | The amplitude envelope and a vibrato |
-| **Voice** | Tune, Fine, Glide Mode, Glide Time, Volume | |
-
-Macros: DCW, DCW Env, DCW Decay, Detune, L2 Level and Noise. Velocity controls the volume.
-
-Factory patches (24): Phase Brass, Phase Bass, Reso Sweep, Glass Piano, Square Organ, Ring Bell, Wire Pad, Pulse Lead, Square Bass, Reso Bass, Synth Strings, Warm Pad, E-Piano, Clav, Bell Tree, Vocal Reso, Brass Swell, Harp, Trap Lead, Noise Sweep, Octave Lead, Perc Blip, Alt Wave Organ, Ring Drone.
 
 ---
 

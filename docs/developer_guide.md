@@ -9,11 +9,13 @@ When extending the **Polyend Tracker Community Edition (CE)** firmware, adding n
 1. [Memory Budget & Free Headroom](#1-memory-budget--free-headroom)
 2. [Shared `768 KB` Scratch Buffer Layout (`externalRamScratchBuff`)](#2-shared-768-kb-scratch-buffer-layout-externalramscratchbuff)
 3. [Copy-on-Write `/Workspace/instruments/`, Incremental Project Saver & Hybrid SD Streaming](#3-copy-on-write-workspaceinstruments-incremental-project-saver--hybrid-sd-streaming)
-4. [Synthesizer Engine Architecture & Guidelines (Tracker+ & Tracker Mini)](#4-synthesizer-engine-architecture--guidelines-tracker--tracker-mini)
+4. [Synthesizer Engine Architecture & Guidelines (`.psyn` Plugins)](#4-synthesizer-engine-architecture--guidelines-psyn-plugins)
 5. [Sample Editor & `.ptfx` Plugin Constraints](#5-sample-editor--ptfx-plugin-constraints)
 6. [UI, FT812 Display, Config & Bootloader Gotchas](#6-ui-ft812-display-config--bootloader-gotchas)
 7. [Conditional Compilation: Targeting Specific Platforms or Devices](#7-conditional-compilation-targeting-specific-platforms-or-devices)
 8. [Development Console & Logging over USB (Tracker+ & Tracker Mini)](#8-development-console--logging-over-usb-tracker--tracker-mini)
+9. [Global File Browser (`GlobalFileBrowser`)](#9-global-file-browser-globalfilebrowser)
+10. [Real-Time Audio Graph (`AUDIO_NULL_IS_SILENCE`), DSP Sleep & IMX `fastmem.S`](#10-real-time-audio-graph-audio_null_is_silence-dsp-sleep--imx-fastmems)
 
 ---
 
@@ -21,25 +23,25 @@ When extending the **Polyend Tracker Community Edition (CE)** firmware, adding n
 
 | Platform & Memory Region | Total Capacity | Current Usage | Immediately Free | Theoretically Reclaimable | What Lives Here & Developer Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| **Original (MK66) - `FLASH`** | `1,024 KB` | `~871 KB` (`85.1%`) | **`~153 KB`** | — | Code, `.rodata`, `.audio_ram_functions`, compressed fonts & bitmaps. |
-| **Original (MK66) - `RAM` (Internal SRAM)** | `256 KB` | `~128 KB` (`50.1%`) | **`~128 KB`** | — | Stack, heap, `.data`, and real-time `.bss`. Cold UI/FileManager singletons live in `EXTERNAL_RAM`. |
-| **Original (MK66) - `EXTERNAL_RAM` (SDRAM)** | `16,384 KB` | `~15,222 KB` (`92.9%`) | **`~1,162 KB` (`1.13 MB`)** | **`+3.5–4.0 MB`** *(up to `~5.1 MB` total)* | `11.25 MB` `SAMPLE_MEMORY_SIZE` (`7.5 MB` mono sample pool + `3.75 MB` FX edit buffer) + `1.5 MB` delay + `768 KB` shared `externalRamScratchBuff` + `VoiceStreamManager` ring buffers + cold UI singletons. |
-| **Plus / Mini (IMX) - `QSPI_FLASH`** | `~16,200 KB` | `~1,620–1,650 KB` (`10.0–10.2%`) | **`~14,570 KB`** | — | XIP Flash; plenty of room for code, lookup tables, and assets. |
-| **Plus / Mini (IMX) - `SRAM_ITC` (`RAM2`)** | `128 KB` | `~105.4 KB` (`82.4%`) | **`~22.5 KB`** | — | Zero-wait-state instruction TCM (`.ramfunc.$RAM2` / `.audio_ram_functions` hot DSP loops). |
-| **Plus / Mini (IMX) - `SRAM_DTC` (`RAM`)** | `352 KB` | `~330–331 KB` (`93.9–94.0%`) | **`~21–22 KB`** | — | Main stack, heap, `.data`, and real-time `.bss`. Keep large or non-realtime buffers in `EXTERNAL_RAM`. |
-| **Plus / Mini (IMX) - `SRAM_OC` (`RAM3`)** | `32 KB` | `~22.7 KB` (`70.8%`) | **`~9.3 KB`** | — | Non-cacheable OCRAM used for USB/SDMA buffers and `audioRecBuff`. |
-| **Plus / Mini (IMX) - `EXTERNAL_RAM` (`RAM4`)** | `65,536 KB` | `~62,180 KB` (`94.9%`) | **`~3,356 KB`** | **`+24.0 MB`** *(up to `~25 MB` total)* | `55 MB` `SAMPLE_MEMORY_SIZE` (`40 MB` stereo sample pool + `15 MB` FX edit buffer) + `~2.3 MB` of pattern buffers (36+ patterns of `64 KB`, 512 rows each) + `1.5 MB` delay + `768 KB` shared `externalRamScratchBuff` + `VoiceStreamManager` ring buffers + `64 KB` `g_wtEnvelopeBank`. |
+| **Original (MK66) - `FLASH`** | `1,024 KB` | `~931.5 KB` (`91.0%`) | **`~92.5 KB`** | — | Code, `.rodata`, `.audio_ram_functions`, compressed fonts & bitmaps. |
+| **Original (MK66) - `RAM` (Internal SRAM)** | `256 KB` | `~170.0 KB` (`66.4%`) | **`~86.0 KB`** | — | Stack, heap, `.data`, USB/DMA buffers, and real-time `.bss`. Remaining free SRAM (`_ebss.._estack`) is the **total runtime heap + C stack**. `mk66fx1m0.ld` keeps `.bss_sram_l` (`< 0x20000000`) and `libTracker.a` `.bss` (`>= 0x20000000`) split across `SRAM_L`/`SRAM_U` so zero symbols straddle `0x20000000`. Cold UI singletons & `internalRamReverbBuff` live in `EXTERNAL_RAM`. |
+| **Original (MK66) - `EXTERNAL_RAM` (SDRAM)** | `16,384 KB` | `~16,040 KB` (`97.9%`) | **`~344 KB`** | **`+2.5 MB`** *(up to `~2.8 MB` total)* | `10.25 MB` `SAMPLE_MEMORY_SIZE` (`6.5 MB` mono sample pool + `3.75 MB` FX edit buffer) + `1.5 MB` delay + `768 KB` shared `externalRamScratchBuff` + `32 KB` `internalRamReverbBuff` (`Polyverb` buffer E in `.reverb_memory`) + `VoiceStreamManager` ring buffers + cold UI singletons. |
+| **Plus / Mini (IMX) - `QSPI_FLASH`** | `16,192–16,256 KB` | `~1,341–1,370 KB` (`8.3–8.4%`) | **`~14,851–14,886 KB`** | — | XIP Flash; plenty of room for code, lookup tables, and assets. |
+| **Plus / Mini (IMX) - `SRAM_ITC` (`RAM2`)** | `128 KB` | `~61.1 KB` (`47.7%`) | **`~66.9 KB`** | — | Zero-wait-state instruction TCM (`.ramfunc.$RAM2` / `.audio_ram_functions` hot DSP loops + firmware-wide `fastmem.S` `memcpy`/`memmove`/`memset`/`memcmp`). |
+| **Plus / Mini (IMX) - `SRAM_DTC` (`RAM`)** | `352 KB` | `~336.6–338.3 KB` (`95.6–96.1%`) | **`~13.7–15.4 KB`** | — | Main stack, heap, `.data`, and real-time `.bss`. Keep large or non-realtime buffers in `EXTERNAL_RAM`. |
+| **Plus / Mini (IMX) - `SRAM_OC` (`RAM3`)** | `32 KB` | `~24.3 KB` (`75.9%`) | **`~7.7 KB`** | — | Non-cacheable OCRAM used for USB/SDMA buffers and `audioRecBuff`. |
+| **Plus / Mini (IMX) - `EXTERNAL_RAM` (`RAM4`)** | `65,536 KB` | `~64,982 KB` (`99.2%`) | **`~554 KB`** | **`+20.0 MB`** *(up to `~20.5 MB` total)* | `~51 MB` `SAMPLE_MEMORY_SIZE` (`~36 MB` stereo sample pool + `15 MB` FX edit buffer) + `6 MB` `PSYN_RAM_POOL_SIZE` (`.psyn` arena + synth `SamplePool`) + `~4.6 MB` of pattern buffers (36+ patterns of `128 KB`, 512 rows each: undo, copy and paste, song) + `1.5 MB` delay + `768 KB` shared `externalRamScratchBuff` + `VoiceStreamManager` ring buffers + `64 KB` `g_wtEnvelopeBank`. |
 
 ### Theoretically Available `EXTERNAL_RAM` via `SAMPLE_MEMORY_SIZE` (Hybrid SD Streaming)
 
-By default, `SAMPLE_MEMORY_SIZE` in [`core/source/mtStructs.h`](../core/source/mtStructs.h) is left at its **full initial factory allocation** so nothing is restricted out of the box:
-* **Original Tracker (`MK66`)**: `SAMPLE_MEMORY_SIZE = 45 * 256 * 1024` (`11.25 MB`, comprising a `7.5 MB` resident mono sample pool plus `3.75 MB` `EDIT_BUFF_SIZE` reserved at the top for offline Sample Editor effects).
-* **Tracker+ & Tracker Mini (`IMX`)**: `SAMPLE_MEMORY_SIZE = (55 * 1024 - 64) * 1024` (`~55 MB`, comprising a `~40 MB` resident stereo sample pool plus `15 MB` `2 * SAMPLE_CHANNELS * EDIT_BUFF_SIZE` reserved at the top for offline Sample Editor effects).
+By default, `SAMPLE_MEMORY_SIZE` in [`core/source/mtStructs.h`](../core/source/mtStructs.h) maximizes sample RAM after accounting for `PSYN_RAM_POOL_SIZE` on IMX:
+* **Original Tracker (`MK66`)**: `SAMPLE_MEMORY_SIZE = 41 * 256 * 1024` (`10.25 MB`, 1 MB less than stock to fit 512 row patterns, comprising a `6.5 MB` resident mono sample pool plus `3.75 MB` `EDIT_BUFF_SIZE` reserved at the top for offline Sample Editor effects).
+* **Tracker+ & Tracker Mini (`IMX`)**: `PSYN_RAM_POOL_SIZE = 6 MB` is dedicated to loadable `.psyn` synth engines and the synth `SamplePool`. `SAMPLE_MEMORY_SIZE = (51 * 1024 - 64) * 1024` (`~51 MB`, 4 MB less than before the pool, which also took the last 2 MB of headroom; comprising a `~36 MB` resident stereo sample pool plus `15 MB` `2 * SAMPLE_CHANNELS * EDIT_BUFF_SIZE` reserved at the top for offline Sample Editor effects).
 
 However, because **Hybrid SD Card Sample Streaming** ([`core/AudioEngine/VoiceStreamManager.cpp`](../core/AudioEngine/VoiceStreamManager.cpp)) streams samples `>= 256 KB` (`kStreamThresholdBytes`) directly from the SD card while only allocating a **`32,768`-frame (`64 KB` per channel) pre-cache** in `externalRamSampleMemory`:
 * **Future developers can chip away at `SAMPLE_MEMORY_SIZE` whenever a new feature requires additional `EXTERNAL_RAM`**, simply by lowering `SAMPLE_MEMORY_SIZE` in [`core/source/mtStructs.h`](../core/source/mtStructs.h):
-  * On **Tracker+ / Tracker Mini (`IMX`)**, reducing `SAMPLE_MEMORY_SIZE` from `55 MB` down to `31 MB` (`31 * 1024 * 1024`, keeping the `15 MB` FX edit buffer + a `16 MB` resident sample pool for short samples, pre-caches, and Wavetable/Granular instruments) immediately frees **`~24 MB` of `EXTERNAL_RAM`**.
-  * On **Original Tracker (`MK66`)**, reducing `SAMPLE_MEMORY_SIZE` from `11.25 MB` (`45 * 256 * 1024`) down to `7.75 MB` (`31 * 256 * 1024`, keeping the `3.75 MB` FX edit buffer + a `4.0 MB` resident sample pool) frees **`3.5 MB` of additional `EXTERNAL_RAM`** on top of the **`1.13 MB`** already unassigned (**`~4.63 MB` total free `EXTERNAL_RAM`**).
+  * On **Tracker+ / Tracker Mini (`IMX`)**, reducing `SAMPLE_MEMORY_SIZE` from `~51 MB` down to `31 MB` (`31 * 1024 * 1024`, keeping the `15 MB` FX edit buffer + a `16 MB` resident sample pool for short samples, pre-caches, and Wavetable/Granular instruments) frees **`~20 MB` of `EXTERNAL_RAM`**.
+  * On **Original Tracker (`MK66`)**, reducing `SAMPLE_MEMORY_SIZE` from `10.25 MB` (`41 * 256 * 1024`) down to `7.75 MB` (`31 * 256 * 1024`, keeping the `3.75 MB` FX edit buffer + a `4.0 MB` resident sample pool) frees **`2.5 MB`** of additional `EXTERNAL_RAM`.
 * **Important when adjusting `SAMPLE_MEMORY_SIZE`**: Always keep `SAMPLE_MEMORY_SIZE > 2 * SAMPLE_CHANNELS * EDIT_BUFF_SIZE` (`> 3.75 MB` on `MK66`, `> 15 MB` on `IMX`) because `EDIT_BUFF_OFFSET` (`externalRamEffectsBuff`) is carved out of the top of `externalRamSampleMemory`.
 
 > **Important (`SRAM_DTC` / Internal `RAM` vs `EXTERNAL_RAM`)**:
@@ -51,19 +53,19 @@ However, because **Hybrid SD Card Sample Streaming** ([`core/AudioEngine/VoiceSt
 
 ## 2. Shared `768 KB` Scratch Buffer Layout (`externalRamScratchBuff`)
 
-Defined in [`core/source/Tracker.cpp`](../core/source/Tracker.cpp) (`SHARED_SCRATCH_MEMORY_SIZE = 768 * 1024` in [`core/source/mtStructs.h`](../core/source/mtStructs.h)), the `768 KB` `externalRamScratchBuff` array in `EXTERNAL_RAM` (`.scratch_memory`) is shared across mutually-exclusive subsystems (`PtfxLoader` / `PtfxManager`, `mtAudioExport` `renderBuffer`, `mtAudioEngine` `sdStream`, `cProjectEditor` file browser, and `cInstrumentEditor` synth patch browser).
+Defined in [`core/source/Tracker.cpp`](../core/source/Tracker.cpp) (`SHARED_SCRATCH_MEMORY_SIZE = 768 * 1024` in [`core/source/mtStructs.h`](../core/source/mtStructs.h)), the `768 KB` `externalRamScratchBuff` array in `EXTERNAL_RAM` (`.scratch_memory`) is shared cleanly across subsystems (`PtfxLoader` / `PtfxManager`, `mtAudioExport` `renderBuffer`, `mtAudioEngine` `sdStream`, and `GlobalFileBrowser`).
 
-When `.ptfx` Modular Sample Editor plugins are active, the `768 KB` region is partitioned as:
+When `.ptfx` Modular Sample Editor plugins and [`GlobalFileBrowser`](global_file_browser.md) run concurrently, the `768 KB` region is partitioned into four non-overlapping ranges:
 
 ```text
-Offset 0 KB               128 KB                        768 KB
-├─────────────────────────┼─────────────────────────────┤
-│ .ptfx Code              │ .ptfx Scratch Working RAM   │
-│ (128KB IMX / 32KB MK66) │ (640KB)                     │
-└─────────────────────────┴─────────────────────────────┘
+Offset 0 KB               128 KB                  512 KB                 744 KB          768 KB
+├─────────────────────────┼───────────────────────┼──────────────────────┼───────────────┤
+│ .ptfx Code              │ .ptfx Working Scratch │ .ptfx Secondary WAV  │ Global File   │
+│ (128KB IMX / 32KB MK66) │ (384 KB)              │ Buffer (232 KB)      │ Browser (24KB)│
+└─────────────────────────┴───────────────────────┴──────────────────────┴───────────────┘
 ```
 
-* `kPtfxScratchTopOffset` in [`core/effector/ptfx_loader.h`](../core/effector/ptfx_loader.h) caps `.ptfx` plugin scratch usage at `768 KB` (`SHARED_SCRATCH_MEMORY_SIZE`), while `g_wtEnvelopeBank` (`64 KB`) resides in its own dedicated `EXTERNAL_RAM` array in [`core/source/mtWavetableEnvelopes.cpp`](../core/source/mtWavetableEnvelopes.cpp).
+* `kPtfxScratchTopOffset` (`512 KB` in [`core/effector/ptfx_loader.h`](../core/effector/ptfx_loader.h)) caps `.ptfx` plugin `scratch_mem` at `384 KB` (`[128 KB .. 512 KB]`), leaving `[512 KB .. 744 KB]` (`232 KB`) for pre-decoded secondary WAV files (`PTFX_PARAM_FILE`) and `[744 KB .. 768 KB]` (`24 KB`) reserved for `cGlobalFileBrowser`. Opening `GlobalFileBrowser` from inside the Sample Editor or an effect parameter never overwrites active plugin code, working scratch RAM, or loaded secondary audio, while `g_wtEnvelopeBank` (`64 KB`) resides in its own dedicated `EXTERNAL_RAM` array in [`core/source/mtWavetableEnvelopes.cpp`](../core/source/mtWavetableEnvelopes.cpp).
 
 ---
 
@@ -101,25 +103,19 @@ To avoid copying 13–45 MB of PCM sample payloads from `/Projects/<Path>/<Name>
 
 ---
 
-## 4. Synthesizer Engine Architecture & Guidelines (Tracker+ & Tracker Mini)
+## 4. Synthesizer Engine Architecture & Guidelines (`.psyn` Plugins)
 
-Full details in [`docs/custom_synth_sdk.md`](custom_synth_sdk.md).
+Full details in [`docs/custom_synth_sdk.md`](custom_synth_sdk.md) and [`synth-plugin-sdk/README.md`](../synth-plugin-sdk/README.md).
 
-* **No Hard Limit on Number of Registered Synth Engines**:
-  * `InstrumentTypeRegistry` ([`synth/include/PolySynth/sdk/InstrumentTypeRegistry.h`](../synth/include/PolySynth/sdk/InstrumentTypeRegistry.h)) stores engines dynamically in a `std::unordered_map<int, std::shared_ptr<InstrumentType>>`, and `InstrumentType::createVoice` ([`synth/include/PolySynth/sdk/InstrumentType.h`](../synth/include/PolySynth/sdk/InstrumentType.h)) instantiates voices on demand via `std::unique_ptr<InstrumentVoice>` only for the 3 active synth slots (`Synth 1`–`Synth 3`).
-  * This means the community can register **any number of new open-source synth engines** in [`core/synth/registry.cpp`](../core/synth/registry.cpp) **without ever needing to recompile `libPolySynth.a` or `libPolyDSP.a`**.
-* **Keep Inactive Engine RAM Footprint Near Zero (`CustomSynthVoice` / `ParamHelper`)**:
-  * Because all registered synth engines exist in `InstrumentTypeRegistry` at boot, avoid storing per-parameter `std::function` objects (`32 bytes` each in `SRAM_DTC`) on your voice class.
-  * Inherit from `polysynth::sdk::CustomSynthVoice<VoiceClass, ParamIdEnum>` ([`synth/include/PolySynth/sdk/SynthVoiceSDK.h`](../synth/include/PolySynth/sdk/SynthVoiceSDK.h)), which uses a static table of stateless function pointers (`4 bytes` per parameter) and handles MIDI note stacks (`Always` / `Overlap` / `Legato`) automatically.
-  * Place any large shared wavetables or lookup tables in `QSPI_FLASH` (`constexpr`) or in `EXTERNAL_RAM`.
-* **FT812 `RAM_G` Bitmap Budget When Adding Synth Icons**:
-  * Each synth engine uses an `80×28` (`560 B` `L2`, or `80×29` `580 B` `L2`) mini icon and a `108×40` (`1,080 B` `L2`) medium icon in [`core/libs/NewDisplay/display.cpp`](../core/libs/NewDisplay/display.cpp), stored in FT812 `RAM_G` below `controlsRamStartAddress` (`150,000` in [`core/libs/NewDisplay/displayStructs.h`](../core/libs/NewDisplay/displayStructs.h)).
-  * Currently `RAM_G` bitmaps are allocated up to address `128,780`, leaving `~21,220` bytes of `RAM_G` (`~12` additional pairs of mini + medium synth pill icons) before `controlsRamStartAddress` (`150,000`) is reached.
-* **Checklist When Adding a New Synth Engine**:
-  1. Add a new enumerator to `InstrumentTypeId` (before `kLastSynth`, and update `kLastSynth`) in [`synth/include/PolySynth/config.h`](../synth/include/PolySynth/config.h), and register its factory in `InstrumentTypeRegistry::registerInstrumentTypes()` in [`core/synth/registry.cpp`](../core/synth/registry.cpp).
-  2. Add the engine's `InstrumentTypeId` entry to `Synth::kSynthTypes` in [`core/synth/Synth.h`](../core/synth/Synth.h).
-  3. Add the display name and `enDisplayBitmaps` mini icon ID to `synthModelNames[]` and `synthModelListImages[]` in [`core/interface/instrumentEditor/SynthEditor.cpp`](../core/interface/instrumentEditor/SynthEditor.cpp), and add the medium icon ID to `synthModelListImages[]` in [`core/interface/instrumentEditor/SynthPatchEditor.cpp`](../core/interface/instrumentEditor/SynthPatchEditor.cpp).
-  4. Register the enum IDs in `enDisplayBitmaps` in [`core/libs/NewDisplay/displayStructs.h`](../core/libs/NewDisplay/displayStructs.h) and add the `80×28` (`L2`) mini and `108×40` (`L2`) medium pill bitmaps to `bitmaps[]` in [`core/libs/NewDisplay/display.cpp`](../core/libs/NewDisplay/display.cpp).
+* **Loadable SD-Card `.psyn` Architecture (`PsynLoader`)**:
+  * All synth engines (built-in and community) are distributed as standalone ARMv7E-M Thumb-2 relocatable `.psyn` plugins in `/System/Synths/*.psyn` on the microSD card and loaded dynamically by [`PsynLoader`](../synth/source/synths/PsynLoader.cpp) (`PSYN_RAM_POOL_SIZE = 6 MB` in [`core/source/mtStructs.h`](../core/source/mtStructs.h)).
+  * `PsynLoader` reserves **`1,920 KB` (`kArenaSize`)** for relocated `.psyn` code/heap (`kMaxPreloadBytes = 1,024 KB` preloaded at boot, lazy load on demand, LRU eviction of inactive engines when full) alongside a shared **`4 MB` `SamplePool`** for sample-based engines (`WAVS`, `GRAIN`, `DWA`, and third-party `PSYN_FLAG_HAS_SAMPLE_SLOTS` plugins).
+  * **Zero firmware recompilation or bitmap edits required:** `SynthEditor` populates the Synth model list dynamically from `synth->getSynthTypes()`, and third-party engines receive deterministic non-colliding IDs (`0x100+`) when packed with `--type-id-wave 0 --type-id-play-tracker 0`.
+* **Auto-Created Sample Folders & Read Fallback Chain**:
+  * On boot, `PsynLoader` creates `/System/Synths/Samples/<CODE_NAME>/` for every sample-based engine (avoiding clutter in user `/Samples/` folders), and patches store sample paths relative to `/System/Synths/Samples/` ([`Synth::loadSampleByPath`](../core/synth/Synth.cpp)).
+* **Keep Voice State & Arena Usage Compact (`CustomSynthVoice` / `ParamHelper`)**:
+  * Inherit from `polysynth::sdk::CustomSynthVoice<VoiceClass, ParamIdEnum>` ([`synth/include/PolySynth/sdk/SynthVoiceSDK.h`](../synth/include/PolySynth/sdk/SynthVoiceSDK.h)) bridged via `PSYN_REGISTER_CPP_VOICE` ([`synth-plugin-sdk/include/psyn/psyn_cpp_bridge.h`](../synth-plugin-sdk/include/psyn/psyn_cpp_bridge.h)) or write a Pure C `psyn_plugin_entry` plugin ([`synth-plugin-sdk/include/psyn/psyn_plugin.h`](../synth-plugin-sdk/include/psyn/psyn_plugin.h)).
+  * Never perform blocking `PsynHostApi` SD/WAV calls (`read_file`, `write_file`, `load_wav_file`, `free_wav_file`) or heap allocations inside real-time audio callbacks (`renderVoiceAudio` / `voice_render_audio`).
 
 ---
 
@@ -127,16 +123,17 @@ Full details in [`docs/custom_synth_sdk.md`](custom_synth_sdk.md).
 
 Full details in [`docs/modular_effects_system.md`](modular_effects_system.md).
 
-* **Plugin & Parameter Limits**:
+* **Plugin, Parameter, File & Preset Limits**:
   * Up to **128 `.ptfx` plugins** (`kMaxModularPlugins = 128` in [`core/effector/ptfx_manager.h`](../core/effector/ptfx_manager.h)) are indexed from `/Effects/` alongside the **17 built-in** Sample Editor effects (`kBuiltInEffectsCount = 17`, `145` total list items in `s_effectDisplayNames`).
-  * Each `.ptfx` plugin supports up to **12 parameters** (`PtfxHeader::params[12]` in [`core/effector/tracker_plugin.h`](../core/effector/tracker_plugin.h) and [`editor-fx-sdk/tracker_plugin.h`](../editor-fx-sdk/tracker_plugin.h)), displayed in the Sample Editor across up to 3 pages of 4 parameters via the `More` screen button.
-* **`.ptfx` Code+BSS Limits (`32 KB` on MK66 vs `128 KB` on IMX)**:
+  * Each `.ptfx` plugin supports up to **12 parameters** (`PtfxHeader::params[12]` in [`core/effector/tracker_plugin.h`](../core/effector/tracker_plugin.h) and [`editor-fx-sdk/tracker_plugin.h`](../editor-fx-sdk/tracker_plugin.h)), including continuous float, stepped integer, pipe-separated string lists, and SD file pickers/savers (`PTFX_PARAM_FILE` / `PTFX_PARAM_SAVE_FILE`).
+  * Any `.ptfx` plugin with `>= 1` parameter automatically gains a **Presets** page via the `More` screen button (`Load` / `Save` `.ptp` presets in `/Effects/Presets/<SanitizedPluginName>/` via [`GlobalFileBrowser`](global_file_browser.md), plus `Reset`).
+* **`.ptfx` Code, Scratch & Secondary WAV Regions (`externalRamScratchBuff`)**:
   * Both platforms execute `.ptfx` plugin code from the base of `externalRamScratchBuff` (`[0 .. 32 KB]` on Original Tracker `MK66` with the Kinetis System MPU disabled via `MPU_CESR = 0`, and `[0 .. 128 KB]` on Tracker+ / Tracker Mini `IMX` after cleaning L1 D-Cache and invalidating I-Cache in `PtfxLoader::syncInstructionCache()`).
-  * Working scratch memory (`scratch_mem`, `640 KB`) occupies `externalRamScratchBuff + 128 KB` (`[128 KB .. 768 KB]`) on both platforms.
+  * Working scratch memory (`scratch_mem`, up to **`384 KB`**) occupies `[128 KB .. 512 KB]`, leaving **`232 KB`** at `[512 KB .. 744 KB]` for pre-decoded secondary `.wav` inputs (`get_secondary_sample()`, up to ~`118k` `int16_t` samples) and **`24 KB`** at `[744 KB .. 768 KB]` for `GlobalFileBrowser`. Plugins can also read/write non-WAV assets via `host->read_file()` and `host->write_file()`.
   * Plugins with `code_size + bss_size > 32 KB` (or requiring 600 MHz Cortex-M7 speeds) should declare `PTFX_FLAG_IMX_ONLY`.
 * **SD Card DMA Alignment Pitfall on IMX (`FatFs` + `USDHC`)**:
   * On IMX (`platforms/imx/`), `FatFs` (`f_read`) bypasses its internal aligned DTCM sector buffer whenever a read request is `>= 512` bytes (`cc = btr / 512 > 0`) and passes the caller's destination pointer directly to the USDHC DMA controller.
-  * If the destination buffer is not 4-byte aligned or lies in a non-DMA-accessible TCM region, `f_read` fails with `FR_DISK_ERR`. Always use 4-byte aligned buffers in `SRAM_DTC`/`EXTERNAL_RAM`, or read in `<= 256`-byte chunks to force `FatFs` through its internal bounce buffer.
+  * If the destination buffer is not 4-byte aligned or lies in a non-DMA-accessible TCM region, `f_read` fails with `FR_DISK_ERR`. Always use 4-byte aligned buffers in `SRAM_DTC`/`EXTERNAL_RAM`, or read in `<= 256`-byte chunks to force `FatFs` through its internal bounce buffer (`hostReadFile` and `hostWriteFile` use `256`-byte chunking automatically).
 
 ---
 
@@ -252,3 +249,29 @@ A scripted deployment is therefore:
 > **Keep the port closed when using USB storage mode from the device's own menu.** While a host holds the serial port open (for example to follow the log), the device postpones the USB re-enumeration that entering or leaving storage mode needs.
 
 > **Recovery**: a build that fails to boot has no console. Keep a known-good `.ptf` in `/Firmware/` and use the recessed reset button as described in the [README](../README.md#4-flashing-on-hardware--emergency-recovery).
+
+---
+
+## 9. Global File Browser (`GlobalFileBrowser`)
+
+Full developer reference and C++ examples live in [`docs/global_file_browser.md`](global_file_browser.md) ([`core/interface/fileBrowser/GlobalFileBrowser.h`](../core/interface/fileBrowser/GlobalFileBrowser.h), [`GlobalFileBrowser.cpp`](../core/interface/fileBrowser/GlobalFileBrowser.cpp)).
+
+* **One Shared Module Across Subsystems:** Covers 6 modes (`kLoadWav`, `kSaveWav`, `kLoadGenericFile`, `kSaveGenericFile`, `kLoadFolderPackage`, `kSaveFolderPackage`), used by Project Open / Save As / MOD & IT import, Synth Patch Load / Save As & Sample Slots, Sample Editor `.ptfx` file parameters, and `.ptp` effect presets. The multi-selection **Sample Loader** intentionally remains separate.
+* **Non-Overlapping `24 KB` Scratch Allocation (`[744 KB .. 768 KB]`):** Shares the top slice of `externalRamScratchBuff` above `.ptfx` code, working scratch, and secondary WAV buffers, preserving up to `10` LRU directory/cursor contexts (`kMaxSavedContexts = 10`) keyed by `contextKey`.
+* **Navigation & FatFs Hygiene:** Supports `Left`-arrow jump-to-top in the Explorer pane, protected system folders (`kProtectedFolders`), inline metadata (`onDescribeItem`), and pad auditioning (`onPadEvent`). Callbacks inspecting files on cursor highlight must close FatFs handles immediately (`closeFile(fh)` with `deleteOnClose = true`) and silence preview voices (`silencePart` / `onPreviewStop`) before loading the next asset.
+
+---
+
+## 10. Real-Time Audio Graph (`AUDIO_NULL_IS_SILENCE`), DSP Sleep & IMX `fastmem.S`
+
+* **`AUDIO_NULL_IS_SILENCE` Stream Contract ([`core/libs/Audio/AudioStream.h`](../core/libs/Audio/AudioStream.h), [`core/makefile`](../core/makefile))**:
+  * Defined in [`AudioStream.h`](../core/libs/Audio/AudioStream.h) (`#ifndef AUDIO_NULL_IS_SILENCE`, defaulting to `1`, alongside `-DAUDIO_NULL_IS_SILENCE=1` in [`core/makefile`](../core/makefile)) and tested via `#ifdef AUDIO_NULL_IS_SILENCE`. `receiveReadOnly()` / `receiveWritable()` returning `nullptr` represents `128` samples of digital silence (`0`). Idle voices, idle `PolySynth` parts (`isIdle()`), muted mixers/muxes, and decayed effects omit `transmit()` rather than allocating and zero-filling `audio_block_t` blocks. `AudioAmplifier` and `AudioEffectMonoToStereo` skip work on `nullptr`, but still zero-fill and `transmit()` when passed a non-null block at gain `0`; active `PolySynth` parts continue rendering pre-FX sends while active and omit `transmit()` once `isIdle()`.
+  * **Stateful DSP Rule**: Stateful `AudioStream` nodes must drain across `nullptr` inputs before sleeping and wake on the next non-null block. Specifically, `AudioFilterStateVariable` sleeps once `|state_lowpass|, |state_bandpass| < (1 << 12)` (`1` output LSB, `kSubLsbStateLimit`) and `|passSum| < (1 << 13)` on `nullptr` input; `AudioEffectLimiter` sleeps via `relaxed` (cleared after writing threshold/gain settings); `AudioEffectPolyverb` tracks `16,384` quiet feedback samples and releases right-channel blocks if the left input is `nullptr`; `AudioEffectDynamics` returns immediately on `nullptr` without continuing across silence (latent while line input transmits continuously).
+  * **Feedback Order & Send Silence Queries**: `AudioStream::hasLaterSource` is set in `AudioConnection::connect()` when a source lies after its destination in `AudioStream::update_all()` order (monotonic, never cleared), and `AudioMixerBase::isInputSilenced(channel)` lets upstream producers (`AudioInput` gates, `PolySynth` pre-FX sends) skip work when downstream send gains are `0`.
+* **`IMX` ITCM Memory Routines ([`platforms/imx/source/fastmem.S`](../platforms/imx/source/fastmem.S))**:
+  * Places Thumb-2 32-byte burst (`ldmia`/`stmia`, `ldmdb`/`stmdb`) and unaligned-safe word `memcpy`, `memmove`, `memset`, and `memcmp` in `.ramfunc.$RAM2` (`SRAM_ITC`, landing near `__end_data_RAM2`) **firmware-wide** (replacing `newlib-nano`'s flash `memmove`, `memset`, and `memcmp`; `memcpy` was already placed in ITCM on `main`). Safe for arbitrary alignments in Normal memory (`SRAM_*`, `EXTERNAL_RAM`, `QSPI_FLASH`); do not call `memcpy`/`memset` on `Device` peripheral registers (`0x40000000+`).
+* **`MK66` Reverb `EXTERNAL_RAM`, `.bss` Split & `Q38.26` Tick Clock**:
+  * On Original Tracker (`MK66`), [`core/libs/Audio/effect_polyverb.cpp`](../core/libs/Audio/effect_polyverb.cpp) places the `32 KB` `internalRamReverbBuff` in `EXTERNAL_RAM` (`.reverb_memory`) to preserve internal SRAM heap/stack headroom, and [`platforms/mk66/3rdparty/teensy_core/mk66fx1m0.ld`](../platforms/mk66/3rdparty/teensy_core/mk66fx1m0.ld) splits `.bss_sram_l` (`< 0x20000000`) and `.bss` (`>= 0x20000000`) so no symbol straddles the `SRAM_L`/`SRAM_U` boundary (`0x20000000`).
+  * [`core/source/internalTickClock.h`](../core/source/internalTickClock.h) (`InternalTickClock`) drives `Sequencer::tick()` in `Q38.26` (`2^-26` µs) fixed-point integers instead of software `double` (`softfp`) math on Cortex-M4F/M7, and treats non-positive or non-finite tempo periods as `kNever` (never advancing or accumulating catch-up ticks).
+* **Live Audio CPU & Heap/Stack Diagnostics (`/.develop`)**:
+  * Placing an empty `/.develop` file on the SD card enables live audio ISR CPU (`min`/`max`/`avg`/`last %`) and `freeRamBytes()` heap telemetry on the `Config` screen across **all 3 devices** (pressing `Play` or `Stop` while on `Config` resets `Profiler` counters). `Profiler::maxStackBytes()` reports the measured stack watermark on `IMX` and returns `0` on `MK66`.

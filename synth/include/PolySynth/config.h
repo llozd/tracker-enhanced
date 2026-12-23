@@ -40,18 +40,14 @@ enum class InstrumentTypeId
     kDrumSynth,
     kShapingSynth,
     kChiptuneSynth,
-    // Tracker Enhanced engines (openspec synth-engines). Stored in projects and patches:
-    // reserved here so their numbers do not depend on the order they are added in. Unused
-    // values are never reused.
-    kUnused9,
-    kMonoSynth,
-    kGritSynth,
-    kUnused12,
-    kPhaseSynth,
-    kPolyAnalogSynth,
-    kLastSynth = kPolyAnalogSynth,
+    kModalSynth,
+    kPDSynth,
+    kGranularSynth,
+    kSampleSynth,
+    kLastSynth = kSampleSynth,
     kDelay = 1000,
     kReverb,
+    kModulationFx,
 };
 
 static constexpr int kMaxNumberOfInstruments = 3;

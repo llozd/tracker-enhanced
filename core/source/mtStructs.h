@@ -74,8 +74,10 @@ const uint32_t SAMPLE_MEMORY_SIZE = (41 * 256 * 1024);     // 10,25 MB, 1 MB les
 // Tmini / Tplus
 const uint32_t EXTERAL_MEMORY_ADDRESS = 0x80000000;
 const uint32_t TOTAL_EXTERNAL_MEMORY = (64 * 1024 * 1024); // 64 MB
-// 55 MB minus 64 KB: the rest of the external RAM holds the pattern buffers (36+ x 128 KB)
-const uint32_t SAMPLE_MEMORY_SIZE = ((55 * 1024 - 64) * 1024);
+const uint32_t PSYN_RAM_POOL_SIZE = (6 * 1024 * 1024);      // 6 MB for .psyn plugins & synth SamplePool
+// 51 MB minus 64 KB: the rest of the external RAM holds the .psyn pool and the pattern buffers
+// (36+ x 128 KB). 4 MB less than before the pool, which used the last 2 MB of headroom.
+const uint32_t SAMPLE_MEMORY_SIZE = ((51 * 1024 - 64) * 1024);
 #endif
 
 const uint32_t DELAY_MEMORY_SIZE = (3 * 512 * 1024);               // 1,5 MB
