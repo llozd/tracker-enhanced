@@ -29,9 +29,9 @@ all: original plus mini psyn
 
 psyn:
 	$(MAKE) -C "$(ROOT_DIR)/synth-plugin-sdk" all TOOLCHAIN="$(TOOLCHAIN)"
-	@mkdir -p "$(OUT_DIR)/Synths"
-	@cp "$(SYNTH_DIR)"/prebuilt/*.psyn "$(OUT_DIR)/Synths/"
-	@cp "$(ROOT_DIR)"/synth-plugin-sdk/build/*.psyn "$(OUT_DIR)/Synths/"
+	@mkdir -p "$(OUT_DIR)/System/Synths"
+	@cp "$(SYNTH_DIR)"/prebuilt/*.psyn "$(OUT_DIR)/System/Synths/"
+	@cp "$(ROOT_DIR)"/synth-plugin-sdk/build/*.psyn "$(OUT_DIR)/System/Synths/"
 
 # The Original's bootloader reads the .ptf name into a 32 byte buffer
 ORIGINAL_PTF_NAME := PolyendTracker_$(ORIGINAL_POSTFIX).ptf
@@ -119,9 +119,9 @@ ptfx:
 		python3 "$(ROOT_DIR)/editor-fx-sdk/ptfx_builder.py" "$$src" -o "$(ROOT_DIR)/editor-fx-sdk/build/Effects/$$base.ptfx" --toolchain "$(TOOLCHAIN)"; \
 	done
 
-# Factory .patch files for the Tracker Enhanced synth engines -> build/Patches/<ENGINE>/
+# Factory .patch files for the Tracker Enhanced synth plugins -> build/System/Synths/Patches/<ENGINE>/
 patches:
-	@python3 "$(ROOT_DIR)/core/synth/presets/gen_presets.py" "$(OUT_DIR)"
+	@python3 "$(ROOT_DIR)/synth-plugin-sdk/presets/gen_presets.py" "$(OUT_DIR)"
 
 # Display themes -> build/Themes/
 themes:

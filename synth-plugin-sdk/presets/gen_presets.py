@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Factory .patch files for the Tracker Enhanced synth engines (openspec synth-engines).
+"""Factory .patch files for the Tracker Enhanced synth plugins (openspec upstream-synth-audio-cpu).
 
-Writes <out>/Patches/<ENGINE>/<NAME>.patch. A .patch is the stock protobuf Patch message:
+Writes <out>/System/Synths/Patches/<ENGINE>/<NAME>.patch. A .patch is the stock protobuf Patch message:
 1 engine (InstrumentTypeId), 6 repeated ParamValue {1: fixed32 float} in parameter-ID order,
 7 four names, 8 eight Macro {1 name, 2 bipolar, 3 target count, 4 six Target {1 param, 2 fixed32}},
 9 the constant Extra block the stock encoder writes.
@@ -93,9 +93,9 @@ def env_decay(v):
     return env_time_ms(v) / 1000 * 1.5
 
 
-# --- MONO (MonoSynthVoice.cpp, InstrumentTypeId::kMonoSynth) ------------------------------
+# --- MONO (engines/mono.cpp) ------------------------------------------------------------
 
-MONO_ID = 10
+MONO_ID = 32  # the plugins' type ids (synth-plugin-sdk/Makefile)
 MONO_PARAMS = [  # (name, default), in MonoParamId order
     ("saw", 0.79), ("pulse", 0.0), ("sub", 0.63), ("noise", 0.0), ("sub_mode", 0), ("pulse_width", 0.0),
     ("cutoff", 0.32), ("resonance", 0.24), ("env_amount", 0.3), ("key_track", 0.5),
@@ -151,9 +151,9 @@ def mono_presets():
         yield name, MONO_ID, v, mono_macros()
 
 
-# --- GRIT (GritSynthVoice.cpp, InstrumentTypeId::kGritSynth) ------------------------------
+# --- GRIT (engines/grit.cpp) ------------------------------------------------------------
 
-GRIT_ID = 11
+GRIT_ID = 33
 GRIT_PARAMS = [  # (name, default), in GritParamId order
     ("wave", 2), ("steps", 1), ("step_time", 0.078), ("crossfade", 0.5), ("jump", 1), ("loop", 1),
     ("level_step", 0.0), ("random", 0.0), ("layer", 0.0), ("layer_wave", 0), ("layer_transpose", 0.0),
@@ -214,74 +214,9 @@ def grit_presets():
         yield name, GRIT_ID, v, grit_macros()
 
 
-# --- PHASE (PhaseSynthVoice.cpp, InstrumentTypeId::kPhaseSynth) ----------------------------
+# --- POLY (engines/poly.cpp) ------------------------------------------------------------
 
-PHASE_ID = 13
-PHASE_PARAMS = [  # (name, default), in PhaseParamId order
-    ("wave_a1", 1), ("wave_b1", 0), ("dcw1", 0.2), ("dcw_env1", 0.6), ("dcw_attack1", 0.003), ("dcw_decay1", 0.6),
-    ("dcw_sustain1", 0.3), ("dcw_release1", 0.3), ("wave_a2", 2), ("wave_b2", 0), ("dcw2", 0.2), ("dcw_env2", 0.6),
-    ("dcw_attack2", 0.003), ("dcw_decay2", 0.6), ("dcw_sustain2", 0.3), ("dcw_release2", 0.3), ("line_mode", 0),
-    ("level2", 1.0), ("detune_semis", 0.0), ("detune_cents", 7.0), ("noise", 0.0), ("key_follow", 0.3),
-    ("attack", 0.003), ("decay", 0.5), ("sustain", 0.8), ("release", 0.3), ("vibrato_rate", 5.0),
-    ("vibrato_depth", 0.0), ("tune", 0.0), ("fine", 0.0), ("play_mode", 0), ("glide_time", 0.0), ("volume", 1.0),
-]
-PHASE_INDEX = {name: i for i, (name, _) in enumerate(PHASE_PARAMS)}
-SAW, SQUARE, PULSE, DOUBLE_SINE, SAW_PULSE, RESO_SAW, RESO_TRI, RESO_TRAP = range(1, 9)
-LINE1, LINE2, LINES_1_2, RING = range(4)
-
-
-def phase_macros():
-    i = PHASE_INDEX
-    return [
-        {"name": "DCW", "bipolar": True, "targets": [(i["dcw1"], 1.0), (i["dcw2"], 1.0)]},
-        {"name": "DCW Env", "bipolar": True, "targets": [(i["dcw_env1"], 1.0), (i["dcw_env2"], 1.0)]},
-        {"name": "DCW Decay", "bipolar": True, "targets": [(i["dcw_decay1"], 0.8), (i["dcw_decay2"], 0.8)]},
-        {"name": "Detune", "bipolar": True, "targets": [(i["detune_cents"], 1.0)]},
-        {"name": "L2 Level", "bipolar": True, "targets": [(i["level2"], 1.0)]},
-        {"name": "Noise", "targets": [(i["noise"], 1.0)]},
-        {"name": "", "targets": [(i["volume"], 1.0)]},
-        {"name": ""},
-    ]
-
-
-# PHASE presets: name -> the parameters that differ from the defaults
-PHASE_PRESETS = [
-    ("PHASE BRASS", dict(wave_a1=SAW, dcw1=0.1, dcw_env1=0.8, dcw_attack1=0.06, dcw_decay1=0.8, dcw_sustain1=0.55,
-                         attack=0.02, sustain=0.9, release=0.25)),
-    ("PHASE BASS", dict(wave_a1=SAW, wave_a2=SQUARE, line_mode=LINES_1_2, level2=0.6, detune_semis=-12, detune_cents=0,
-                        dcw1=0.15, dcw_env1=0.7, dcw_decay1=0.25, dcw_sustain1=0.1, dcw2=0.3, dcw_env2=0.4,
-                        dcw_decay2=0.3, dcw_sustain2=0.1, decay=0.6, sustain=0.6, release=0.1)),
-    ("RESO SWEEP", dict(wave_a1=RESO_SAW, dcw1=0.0, dcw_env1=1.0, dcw_attack1=1.5, dcw_decay1=2.5, dcw_sustain1=0.4,
-                        attack=0.3, sustain=1.0, release=1.2)),
-    ("GLASS PIANO", dict(wave_a1=DOUBLE_SINE, wave_a2=SAW_PULSE, line_mode=LINES_1_2, level2=0.4, detune_cents=4,
-                         dcw1=0.05, dcw_env1=0.6, dcw_decay1=0.9, dcw_sustain1=0.0, dcw2=0.0, dcw_env2=0.5,
-                         dcw_decay2=0.4, dcw_sustain2=0.0, decay=2.5, sustain=0.0, release=0.6, key_follow=0.6)),
-    ("SQUARE ORGAN", dict(wave_a1=SQUARE, dcw1=0.65, dcw_env1=0.0, attack=0.005, sustain=1.0, release=0.08,
-                          vibrato_rate=6.0, vibrato_depth=0.1)),
-    ("RING BELL", dict(wave_a1=DOUBLE_SINE, wave_a2=SAW, line_mode=RING, detune_semis=7, detune_cents=12,
-                       dcw1=0.3, dcw_env1=0.5, dcw_decay1=1.5, dcw_sustain1=0.0, dcw2=0.2, dcw_env2=0.3,
-                       decay=3.0, sustain=0.0, release=1.5)),
-    ("WIRE PAD", dict(wave_a1=RESO_TRI, wave_b1=SAW, wave_a2=RESO_TRAP, line_mode=LINES_1_2, level2=0.8,
-                      detune_cents=11, dcw1=0.25, dcw_env1=0.4, dcw_attack1=2.0, dcw_decay1=3.0, dcw_sustain1=0.5,
-                      dcw2=0.2, dcw_env2=0.5, dcw_attack2=3.0, dcw_decay2=3.0, dcw_sustain2=0.4,
-                      attack=1.2, sustain=1.0, release=2.0, vibrato_rate=0.3, vibrato_depth=0.08)),
-    ("PULSE LEAD", dict(wave_a1=PULSE, wave_b1=SAW, dcw1=0.35, dcw_env1=0.5, dcw_decay1=0.4, dcw_sustain1=0.4,
-                        play_mode=2, glide_time=0.08, sustain=0.9, release=0.15, vibrato_rate=5.5,
-                        vibrato_depth=0.15)),
-]
-
-
-def phase_presets():
-    for name, changes in PHASE_PRESETS:
-        v = [d for _, d in PHASE_PARAMS]
-        for key, value in changes.items():
-            v[PHASE_INDEX[key]] = value
-        yield name, PHASE_ID, v, phase_macros()
-
-
-# --- POLY (PolyAnalogSynthVoice.cpp, InstrumentTypeId::kPolyAnalogSynth) --------------------
-
-POLY_ID = 14
+POLY_ID = 34
 POLY_PARAMS = [  # (name, default), in PolyParamId order
     ("shape_a", 0), ("pw_a", 0.0), ("tune_a", 0.0), ("sync", 0), ("shape_b", 0), ("pw_b", 0.0), ("tune_b", 0.0),
     ("fine_b", 6.0), ("low_freq_b", 0), ("key_track_b", 1), ("level_a", 1.0), ("level_b", 0.7), ("noise", 0.0),
@@ -413,42 +348,6 @@ GRIT_EXTRA = [
                         release=0.1)),
 ]
 
-PHASE_EXTRA = [
-    ("SQUARE BASS", dict(wave_a1=SQUARE, dcw1=0.1, dcw_env1=0.7, dcw_decay1=0.2, dcw_sustain1=0.1, decay=0.4,
-                         sustain=0.6, release=0.08)),
-    ("RESO BASS", dict(wave_a1=RESO_SAW, dcw1=0.0, dcw_env1=0.8, dcw_decay1=0.15, dcw_sustain1=0.1, decay=0.3,
-                       sustain=0.5, release=0.08)),
-    ("SYNTH STRINGS", dict(wave_a1=SAW, wave_a2=SAW, line_mode=LINES_1_2, detune_cents=9, dcw1=0.4, dcw_env1=0.2,
-                           dcw2=0.4, dcw_env2=0.2, attack=0.5, sustain=1.0, release=1.0)),
-    ("WARM PAD", dict(wave_a1=SAW, wave_a2=SQUARE, line_mode=LINES_1_2, detune_cents=10, dcw1=0.3, dcw_env1=0.3,
-                      dcw_attack1=1.5, dcw_decay1=2.0, dcw_sustain1=0.4, dcw2=0.3, dcw_env2=0.3, dcw_attack2=1.5,
-                      dcw_decay2=2.0, dcw_sustain2=0.4, attack=1.0, sustain=1.0, release=1.5)),
-    ("E-PIANO", dict(wave_a1=DOUBLE_SINE, wave_a2=SAW_PULSE, line_mode=LINES_1_2, level2=0.3, dcw1=0.0,
-                     dcw_env1=0.5, dcw_decay1=0.6, dcw_sustain1=0.0, dcw2=0.0, dcw_env2=0.4, dcw_decay2=0.3,
-                     dcw_sustain2=0.0, decay=2.0, sustain=0.2, release=0.5, key_follow=0.6)),
-    ("CLAV", dict(wave_a1=PULSE, dcw1=0.5, dcw_env1=0.4, dcw_decay1=0.2, dcw_sustain1=0.0, decay=0.5, sustain=0.0,
-                  release=0.1)),
-    ("BELL TREE", dict(wave_a1=DOUBLE_SINE, wave_a2=SAW, line_mode=RING, detune_semis=12, detune_cents=30,
-                       decay=2.5, sustain=0.0, release=1.5)),
-    ("VOCAL RESO", dict(wave_a1=RESO_TRI, dcw1=0.3, dcw_env1=0.4, dcw_attack1=0.5, dcw_decay1=1.5, attack=0.2,
-                        sustain=1.0, release=0.5, vibrato_depth=0.1)),
-    ("BRASS SWELL", dict(wave_a1=SAW, dcw1=0.05, dcw_env1=0.85, dcw_attack1=0.3, dcw_decay1=1.0, dcw_sustain1=0.5,
-                         attack=0.15, sustain=0.9, release=0.3)),
-    ("HARP", dict(wave_a1=SAW_PULSE, dcw1=0.0, dcw_env1=0.6, dcw_decay1=0.4, dcw_sustain1=0.0, decay=1.5,
-                  sustain=0.0, release=0.8)),
-    ("TRAP LEAD", dict(wave_a1=RESO_TRAP, dcw1=0.4, dcw_env1=0.3, sustain=0.9, release=0.2, play_mode=2,
-                       glide_time=0.07, vibrato_depth=0.12)),
-    ("NOISE SWEEP", dict(wave_a1=SAW, noise=0.7, dcw1=0.0, dcw_env1=1.0, dcw_attack1=2.0, dcw_decay1=2.0,
-                         dcw_sustain1=0.5, attack=1.0, sustain=1.0, release=1.5)),
-    ("OCTAVE LEAD", dict(wave_a1=SAW, wave_a2=SQUARE, line_mode=LINES_1_2, detune_semis=12, detune_cents=0,
-                         level2=0.6, sustain=0.9, release=0.2)),
-    ("PERC BLIP", dict(wave_a1=PULSE, dcw1=0.8, dcw_env1=-0.8, dcw_decay1=0.1, dcw_sustain1=0.0, decay=0.1,
-                       sustain=0.0, release=0.05)),
-    ("ALT WAVE ORGAN", dict(wave_a1=SAW, wave_b1=SQUARE, dcw1=0.6, dcw_env1=0.0, sustain=1.0, release=0.3)),
-    ("RING DRONE", dict(wave_a1=SAW, wave_a2=RESO_SAW, line_mode=RING, detune_semis=7, detune_cents=5, attack=1.5,
-                        sustain=1.0, release=2.0, vibrato_depth=0.05)),
-]
-
 POLY_EXTRA = [
     ("BRASS SECTION", dict(fine_b=9, cutoff=0.5, env_amount=0.4, filter_attack=0.1, filter_decay=0.8,
                            filter_sustain=0.5, attack=0.06, sustain=0.9, release=0.25)),
@@ -497,7 +396,6 @@ def extra_presets(engine_id, params, index, extras, macros):
 ENGINES = {
     "MONO": lambda: (*mono_presets(), *extra_presets(MONO_ID, MONO_PARAMS, MONO_INDEX, MONO_EXTRA, mono_macros)),
     "GRIT": lambda: (*grit_presets(), *extra_presets(GRIT_ID, GRIT_PARAMS, GRIT_INDEX, GRIT_EXTRA, grit_macros)),
-    "PHASE": lambda: (*phase_presets(), *extra_presets(PHASE_ID, PHASE_PARAMS, PHASE_INDEX, PHASE_EXTRA, phase_macros)),
     "POLY": lambda: (*poly_presets(), *extra_presets(POLY_ID, POLY_PARAMS, POLY_INDEX, POLY_EXTRA, poly_macros)),
 }
 
@@ -508,16 +406,17 @@ def file_name(name):
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "build"
+    library = os.path.join(out, "System", "Synths", "Patches")
     count = 0
     for engine, presets in ENGINES.items():
-        folder = os.path.join(out, "Patches", engine)
+        folder = os.path.join(library, engine)
         os.makedirs(folder, exist_ok=True)
         for name, engine_id, values, macros in presets():
             assert all(math.isfinite(x) for x in values)
             with open(os.path.join(folder, file_name(name) + ".patch"), "wb") as f:
                 f.write(encode(engine_id, values, macros))
             count += 1
-    print(f"wrote {count} patches to {os.path.join(out, 'Patches')}")
+    print(f"wrote {count} patches to {library}")
 
 
 if __name__ == "__main__":
